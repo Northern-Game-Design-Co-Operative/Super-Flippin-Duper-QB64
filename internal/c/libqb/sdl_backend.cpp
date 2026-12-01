@@ -6,9 +6,15 @@
 #include <cstdlib>
 #include <cstring>
 #include <mutex>
-#include <string>
 #include <unistd.h>
 #include <vector>
+
+#ifdef QB64_GAMESTATION_GO
+#include <fcntl.h>
+#include <glob.h>
+#include <linux/input.h>
+#include <sys/ioctl.h>
+#endif
 
 extern void qb64_sdl_focus_changed(bool focused);
 extern void qb64_sdl_close_requested();
@@ -37,6 +43,7 @@ int width = 640;
 int height = 400;
 bool redraw = true;
 bool videoReady;
+bool fixedDisplay;
 bool nonPowerOfTwo;
 bool framebufferObjects;
 PFNGLBLENDFUNCSEPARATEOESPROC blendFuncSeparate;
@@ -67,6 +74,9 @@ std::vector<SDL_Event> gamepadEvents;
 
 [[noreturn]] void video_error(const char *message) {
     SDL_LogError(SDL_LOG_CATEGORY_VIDEO, "%s: %s", message, SDL_GetError());
+#ifndef __ANDROID__
+    std::fprintf(stderr, "%s: %s\n", message, SDL_GetError());
+#endif
     std::exit(1);
 }
 
@@ -109,6 +119,13 @@ SDL_Keycode controller_key(Uint8 button) {
 }
 
 void key_event(SDL_Keycode key, bool down) {
+#ifdef QB64_GAMESTATION_GO
+    if (key == SDLK_HOME) {
+        if (down)
+            qb64_sdl_close_requested();
+        return;
+    }
+#endif
     if (qb64_sdl_modifier_event(key, down))
         return;
     if (key == SDLK_AC_BACK)
@@ -131,25 +148,82 @@ void key_event(SDL_Keycode key, bool down) {
     }
 }
 
-void open_controller(int index) {
-    if (auto *controller = SDL_GameControllerOpen(index))
-        controllers.push_back(controller);
+#ifdef QB64_GAMESTATION_GO
+int goInput = -1;
+bool goInputDropped;
+
+struct GoButton {
+    unsigned short code;
+    SDL_Keycode key;
+    bool held;
+};
+GoButton goButtons[] = {
+    {KEY_UP, SDLK_UP, false}, {KEY_DOWN, SDLK_DOWN, false},
+    {KEY_LEFT, SDLK_LEFT, false}, {KEY_RIGHT, SDLK_RIGHT, false},
+    {BTN_EAST, SDLK_SPACE, false}, {BTN_NORTH, SDLK_LCTRL, false},
+    {KEY_HOME, SDLK_HOME, false},
+};
+
+void open_go_input() {
+    // The firmware SDL build classifies the built-in controls as a joystick.
+    // Read the kernel key codes without grabbing the device from SDL.
+    glob_t paths{};
+    if (glob("/dev/input/event*", 0, nullptr, &paths) == 0) {
+        for (size_t index = 0; index < paths.gl_pathc; ++index) {
+            const int fd = open(paths.gl_pathv[index], O_RDONLY | O_NONBLOCK | O_CLOEXEC);
+            if (fd < 0)
+                continue;
+            char name[64]{};
+            if (ioctl(fd, EVIOCGNAME(sizeof(name)), name) >= 0 && !std::strcmp(name, "agpio-keys")) {
+                goInput = fd;
+                break;
+            }
+            close(fd);
+        }
+    }
+    globfree(&paths);
 }
 
-#ifdef QB64_GAMESTATION_GO
-void map_go_controls() {
-    for (int index = 0; index < SDL_NumJoysticks(); ++index) {
-        const char *name = SDL_JoystickNameForIndex(index);
-        if (!name || std::strcmp(name, "agpio-keys") || SDL_IsGameController(index))
-            continue;
-        char guid[33];
-        SDL_JoystickGetGUIDString(SDL_JoystickGetDeviceGUID(index), guid, sizeof(guid));
-        const std::string mapping = std::string(guid) +
-            ",GameStation Go,a:b1,start:b3,back:b28,dpup:b29,dpleft:b30,dpright:b31,dpdown:b32,platform:Linux,";
-        SDL_GameControllerAddMapping(mapping.c_str());
+void set_go_button(GoButton &button, bool held) {
+    if (button.held != held) {
+        button.held = held;
+        key_event(button.key, held);
+    }
+}
+
+void poll_go_input() {
+    if (goInput < 0)
+        return;
+    input_event events[32];
+    const ssize_t received = read(goInput, events, sizeof(events));
+    for (ssize_t i = 0; i < received / static_cast<ssize_t>(sizeof(input_event)); ++i) {
+        const auto &event = events[i];
+        if (event.type == EV_SYN && event.code == SYN_DROPPED) {
+            goInputDropped = true;
+        } else if (goInputDropped && event.type == EV_SYN && event.code == SYN_REPORT) {
+            unsigned char held[(KEY_MAX + 8) / 8]{};
+            ioctl(goInput, EVIOCGKEY(sizeof(held)), held);
+            for (auto &button : goButtons)
+                set_go_button(button, (held[button.code / 8] >> (button.code % 8)) & 1);
+            goInputDropped = false;
+        } else if (!goInputDropped && event.type == EV_KEY && event.value != 2) {
+            for (auto &button : goButtons)
+                if (button.code == event.code)
+                    set_go_button(button, event.value != 0);
+        }
     }
 }
 #endif
+
+void open_controller(int index) {
+#ifdef QB64_GAMESTATION_GO
+    const char *name = SDL_JoystickNameForIndex(index);
+    if (goInput >= 0 && name && !std::strcmp(name, "agpio-keys"))
+        return;
+#endif
+    if (auto *controller = SDL_GameControllerOpen(index))
+        controllers.push_back(controller);
+}
 
 void close_controller(SDL_JoystickID id) {
     for (auto it = controllers.begin(); it != controllers.end(); ++it) {
@@ -246,7 +320,7 @@ void glutInit(int *, char **) {
     if (!videoReady)
         video_error("SDL initialization failed");
     #ifdef QB64_GAMESTATION_GO
-        map_go_controls();
+        open_go_input();
     #endif
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 1);
@@ -269,7 +343,8 @@ void glutInitWindowSize(int w, int h) {
 void glutCreateWindow(const char *title) {
     Uint32 flags = SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE;
     const char *driver = SDL_GetCurrentVideoDriver();
-    if (driver && (!std::strcmp(driver, "KMSDRM") || !std::strcmp(driver, "Android")))
+    fixedDisplay = driver && (!SDL_strcasecmp(driver, "KMSDRM") || !SDL_strcasecmp(driver, "Android"));
+    if (fixedDisplay)
         flags |= SDL_WINDOW_FULLSCREEN_DESKTOP;
     window = SDL_CreateWindow(title, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, width, height, flags);
     if (!window)
@@ -303,6 +378,7 @@ void glutCreateWindow(const char *title) {
 }
 
 bool qb64_sdl_framebuffer_objects() { return framebufferObjects; }
+bool qb64_sdl_fixed_display() { return fixedDisplay; }
 
 void gluPerspective(GLfloat fov, GLfloat aspect, GLfloat nearPlane, GLfloat farPlane) {
     const GLfloat halfHeight = nearPlane * std::tan(fov * 0.00872664626f);
@@ -383,6 +459,9 @@ void glutMainLoop() {
         SDL_Event event;
         while (SDL_PollEvent(&event))
             handle_event(event);
+#ifdef QB64_GAMESTATION_GO
+        poll_go_input();
+#endif
         if (idle)
             idle();
         const Uint32 now = SDL_GetTicks();
@@ -405,7 +484,10 @@ void glutMainLoop() {
 
 int glutGetWindow() { return window ? 1 : 0; }
 void glutSetWindow(int) {}
-void glutFullScreen() { SDL_SetWindowFullscreen(window, SDL_WINDOW_FULLSCREEN_DESKTOP); }
+void glutFullScreen() {
+    if (!fixedDisplay)
+        SDL_SetWindowFullscreen(window, SDL_WINDOW_FULLSCREEN_DESKTOP);
+}
 void glutGameModeString(const char *) {}
 int glutGameModeGet(int item) { return item == GLUT_GAME_MODE_POSSIBLE; }
 void glutEnterGameMode() { glutFullScreen(); }

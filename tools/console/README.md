@@ -5,7 +5,34 @@ then builds for the selected console and uses SDL2 and OpenGL ES for its window,
 graphics and input. The original QB64 project is the source for the compiler,
 language and runtime. [QB64Official/qb64](https://github.com/QB64Official/qb64/tree/391983b6dad84cd59ed314281636aa5e88e8b540)
 
-## Build the host compiler
+## Quick start
+
+On x86-64 Windows with a Debian-based WSL distribution, run the setup once.
+Then choose a target and pass your BASIC source file.
+
+```powershell
+.\build-console.ps1 setup
+.\build-console.ps1 go .\tools\console\smoke.bas
+.\build-console.ps1 iircade .\tools\console\smoke.bas
+```
+
+Use `-Distro` if you want a WSL distribution other than the default. Optional
+Windows parameters include `-Assets`, `-Output`, `-Name` and `-AppId`.
+
+On x86-64 Debian Linux, run the corresponding commands.
+
+```sh
+bash tools/console/build.sh setup
+bash tools/console/build.sh go tools/console/smoke.bas
+bash tools/console/build.sh iircade tools/console/smoke.bas
+```
+
+The wrapper builds the host compiler if needed and caches pinned toolchains
+in `.build/console/toolchains`. Build results go to
+`.build/console/<source-name>-<target>`. Use `game-station-go.zip` for the Go
+or the debug-signed `game.apk` for iiRcade.
+
+## Manual toolchains
 
 Use Linux or WSL2. The Debian package names for the common build are
 `g++ binutils pkg-config libgl-dev libglu1-mesa-dev libx11-dev zlib1g-dev
@@ -53,8 +80,8 @@ that the BASIC program opens. [SDL2 Android runtime](https://wiki.libsdl.org/SDL
 ## Atari GameStation Go
 
 Build for ARMv7 hard-float Linux with Zig 0.15.2 and Debian's ARM hard-float SDL2
-development library. On Debian multiarch the packages are `libsdl2-dev:armhf`
-and `libgles-dev:armhf`. The build verifies the ELF interpreter, hard-float
+development library. On Debian multiarch the packages are `libsdl2-dev:armhf`,
+`libgles-dev:armhf` and `libdrm-dev`. The build verifies the ELF interpreter, hard-float
 flags and maximum glibc symbol version (2.22). The game uses the SDL2 and
 OpenGL ES implementation on the Go. [GameStation Go firmware maintainer discussion](https://forums.atariage.com/topic/393082-linux-on-gamestation-go/)
 
@@ -63,12 +90,22 @@ python3 tools/console/build-game.py gamestation-go tools/console/smoke.bas \
     --zig /path/to/zig
 ```
 
-The output directory contains the ARM executable, its ELF report, runtime
-licenses and a `launch.sh` script. Copy the directory as a unit. Invoke
-`sh /path/to/launch.sh` from the community firmware's native application
-hook or a shell with the launcher display released. The script stages the
-executable under `/tmp` for SD cards mounted with `noexec` and uses KMSDRM
-for the display. The launcher's existing display handoff remains necessary.
+The output includes a `game-station-go.zip` package. The launch script stages
+the executable under `/tmp` and releases any inherited KMSDRM display before
+the game starts. It restores display ownership when the game exits.
+
+### Add a game to the community menu
+
+1. Extract the ZIP into `bin/super-flippin-duper-qb64/<id>` on the SD card.
+   Use letters, digits, hyphens or underscores for `<id>`.
+2. Copy the bundled `go-menu.sh` to `bin/super-flippin-duper-qb64/go-menu.sh`.
+   Back up the existing `start_local_sd_custom.sh` and append the line
+   `. /sdcard/bin/super-flippin-duper-qb64/go-menu.sh` once.
+3. Back up `bin/AGSG_CCF_FE/extensions_cfg.txt` and append
+   `Super Flippin Duper QB64:qb64` once.
+4. Create `Games/Super Flippin Duper QB64/Your Game.qb64` as a text file
+   containing the same `<id>` on one line. Relaunch the community menu.
+
 [GameStation Go community firmware](https://sites.google.com/view/agsg-community-firmware/firmware)
 
 ## Game compatibility
@@ -76,8 +113,8 @@ for the display. The launcher's existing display handoff remains necessary.
 The console runtime supports QB64 drawing commands and uses the project's
 miniaudio subsystem for sound. SDL game controllers map the D-pad to arrow
 keys, A to Space, B to left Control, Start to Enter and Back to Escape.
-On GameStation Go, the built-in GPIO joystick has a mapping for the D-pad,
-primary button, secondary button and Home. Programs can also use the QB64
+On GameStation Go, the built-in D-pad maps to the arrow keys, A maps to
+Space, B maps to left Control, and Home requests exit. Programs can also use the QB64
 device interface. The smoke game exercises a 32-bit color screen, DATA, audio,
 arrow-key movement and target-sized `_OFFSET` and `_MEM` values. Desktop OpenGL
 `SUB _GL`, `$CONSOLE:ONLY` and desktop native library declarations require a

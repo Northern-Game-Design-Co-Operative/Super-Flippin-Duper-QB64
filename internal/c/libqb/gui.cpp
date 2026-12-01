@@ -187,6 +187,12 @@ void sub__glrender(int32 method){
             }
         }
         
+        #ifdef QB64_SDL
+            if (qb64_sdl_fixed_display()) {
+                can_scale = 1;
+                need_square_pixels = full_screen != 1;
+            }
+        #endif
         if (environment_2d__screen_width==environment__window_width &&
         environment_2d__screen_height==environment__window_height){
             //screen size matches window
@@ -1414,7 +1420,11 @@ void sub__glrender(int32 method){
         
         
         
-        if ((full_screen==0)&&(full_screen_set==-1)){//not in (or attempting to enter) full screen
+        bool can_resize_window = true;
+        #ifdef QB64_SDL
+            can_resize_window = !qb64_sdl_fixed_display();
+        #endif
+        if (can_resize_window && (full_screen==0)&&(full_screen_set==-1)){//not in (or attempting to enter) full screen
             
             display_required_x=display_frame[i].w; display_required_y=display_frame[i].h;
             static int32 framesize_changed;
@@ -1482,7 +1492,7 @@ void sub__glrender(int32 method){
         if (!resize_pending){//avoid switching to fullscreen before resize operations take effect
             if (full_screen_set!=-1){//full screen mode change requested
                 if (full_screen_set==0){
-                    if (full_screen!=0){
+                    if (full_screen!=0 && can_resize_window){
                         //exit full screen
                         resize_pending=1;
                         glutReshapeWindow(display_frame[i].w,display_frame[i].h);

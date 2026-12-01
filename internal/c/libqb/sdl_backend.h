@@ -141,6 +141,7 @@ void glutHideWindow();
 void glutIconifyWindow();
 
 bool qb64_sdl_framebuffer_objects();
+bool qb64_sdl_fixed_display();
 void qb64_sdl_blend_func_separate(GLenum src, GLenum dst, GLenum srcAlpha, GLenum dstAlpha);
 void qb64_sdl_texture_image(int width, int height, const void *bgra);
 void qb64_sdl_init_working_directory();

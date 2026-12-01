@@ -9,6 +9,7 @@ import shlex
 import shutil
 import subprocess
 import tempfile
+import zipfile
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -90,7 +91,8 @@ def cmake(stage, name, defines, options):
     run(["cmake", "-S", TOOLS, "-B", build, "-G", "Ninja", "-DCMAKE_BUILD_TYPE=Release",
          f"-DQB64_RUNTIME={ROOT / 'internal/c'}", f"-DQB64_GENERATED={stage}",
          f"-DQB64_DEFINES={defines}", *options])
-    run(["cmake", "--build", build, "--target", "game", "--parallel", "4"])
+    targets = ["game", "go-display"] if name == "go" else ["game"]
+    run(["cmake", "--build", build, "--target", *targets, "--parallel", "4"])
     return build
 
 
@@ -103,7 +105,7 @@ def new_go_wrapper(path, zig, language):
 def build_go(stage, defines, args, output):
     include = stage / "go-headers"
     include.mkdir()
-    for name in ("SDL2", "GLES", "KHR"):
+    for name in ("SDL2", "GLES", "KHR", "libdrm"):
         shutil.copytree(Path("/usr/include") / name, include / name)
     target_include = args.go_libdir.parents[1] / "include" / args.go_libdir.name / "SDL2"
     shutil.copy2(target_include / "_real_SDL_config.h", include / "SDL2")
@@ -114,19 +116,26 @@ def build_go(stage, defines, args, output):
                   f"-DCMAKE_CXX_COMPILER={stage / 'zig-cxx'}", f"-DCMAKE_ASM_COMPILER={stage / 'zig-cc'}",
                   "-DQB64_GO=ON", f"-DQB64_GO_HEADERS={include}", f"-DQB64_GO_LIBDIR={args.go_libdir}",
                   f"-DCMAKE_EXE_LINKER_FLAGS=-L{args.go_libdir}"])
-    executable = build / "game"
-    elf = run(["readelf", "-h", "-A", "-lW", "-d", "-V", executable],
-              text=True, stdout=subprocess.PIPE).stdout
-    versions = [tuple(map(int, x.split("."))) for x in re.findall(r"\bGLIBC_(\d+(?:\.\d+)+)\b", elf)]
-    if ("ELF32" not in elf or "hard-float ABI" not in elf or "ld-linux-armhf.so.3" not in elf
-            or not versions or max(versions) > (2, 22)):
-        raise ValueError(f"GameStation Go ABI check failed:\n{elf}")
-    shutil.copy2(executable, output / "game")
+    reports = []
+    for executable in ("game", "go-display"):
+        elf = run(["readelf", "-h", "-A", "-lW", "-d", "-V", build / executable],
+                  text=True, stdout=subprocess.PIPE).stdout
+        versions = [tuple(map(int, x.split("."))) for x in re.findall(r"\bGLIBC_(\d+(?:\.\d+)+)\b", elf)]
+        if ("ELF32" not in elf or "hard-float ABI" not in elf or "ld-linux-armhf.so.3" not in elf
+                or not versions or max(versions) > (2, 22)):
+            raise ValueError(f"GameStation Go ABI check failed for {executable}:\n{elf}")
+        reports.append(f"{executable}\n{elf}")
+        shutil.copy2(build / executable, output / executable)
     shutil.copy2(TOOLS / "launch-go.sh", output / "launch.sh")
+    shutil.copy2(TOOLS / "go-menu.sh", output / "go-menu.sh")
     shutil.copytree(ROOT / "licenses", output / "licenses")
-    (output / "elf.txt").write_text(elf)
+    (output / "elf.txt").write_text("\n".join(reports))
     if args.assets:
         shutil.copytree(args.assets, output / "assets", dirs_exist_ok=True)
+    files = sorted(path for path in output.rglob("*") if path.is_file())
+    with zipfile.ZipFile(output / "game-station-go.zip", "w", zipfile.ZIP_DEFLATED) as archive:
+        for path in files:
+            archive.write(path, path.relative_to(output))
 
 
 def build_android(stage, args, output):

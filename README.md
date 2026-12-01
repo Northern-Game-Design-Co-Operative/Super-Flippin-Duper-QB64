@@ -6,6 +6,9 @@ Super Flippin Duper QB64 adds game builds for **iiRcade** and **Atari GameStatio
 to [QB64Official/qb64](https://github.com/QB64Official/qb64). See the
 [console build guide](tools/console/README.md) for host setup, packaging and the smoke game.
 
+On Windows with Debian-based WSL, run `.\build-console.ps1 setup` once. Then use
+`.\build-console.ps1 go .\game.bas` or `.\build-console.ps1 iircade .\game.bas`.
+
 QB64 is a modern extended BASIC+OpenGL language that retains QB4.5/QBasic compatibility and compiles native binaries for Windows (XP and up), Linux and macOS.
 =======
 [![contributions welcome](https://img.shields.io/badge/contributions-welcome-brightgreen.svg?style=flat)](https://github.com/QB64Team/qb64/issues)
