@@ -1,7 +1,7 @@
 #include "common.h"
 #include "libqb.h"
 
-#ifdef QB64_GUI
+#if defined(QB64_GUI) && !defined(QB64_SDL)
     #include "parts/core/glew/src/glew.c"
 #endif
 
@@ -148,7 +148,7 @@ void setbits(uint32 bsize,uint8 *base,ptrszint i,int64 val){
     #include <sys/ioctl.h> //required for terminal width and height
 #endif
 
-#ifdef QB64_LINUX
+#if defined(QB64_LINUX) && !defined(QB64_SDL)
     #include <X11/Xlib.h>
     #include <X11/Xutil.h>
     #include <X11/Xatom.h>
@@ -298,7 +298,7 @@ extern "C" int qb64_custom_event(int event,int v1,int v2,int v3,int v4,int v5,in
     extern "C" LRESULT qb64_os_event_windows(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam, int *qb64_os_event_info);
 #endif
 
-#if defined(QB64_LINUX) && defined(QB64_GUI)
+#if defined(QB64_LINUX) && defined(QB64_GUI) && !defined(QB64_SDL)
     extern "C" void qb64_os_event_linux(XEvent *event, Display *display, int *qb64_os_event_info);
 #endif
 
@@ -1167,6 +1167,7 @@ typedef enum {
     QBVK_LAST
 }QBVKs;
 //Enumeration of valid key mods (possibly OR'd together)
+#ifndef QB64_SDL
 typedef enum {
     KMOD_NONE  = 0x0000,
     KMOD_LSHIFT= 0x0001,
@@ -1186,6 +1187,7 @@ typedef enum {
 #define KMOD_SHIFT  (KMOD_LSHIFT|KMOD_RSHIFT)
 #define KMOD_ALT    (KMOD_LALT|KMOD_RALT)
 #define KMOD_META   (KMOD_LMETA|KMOD_RMETA)
+#endif
 
 
 
@@ -22478,7 +22480,7 @@ void sub_put2(int32 i,int64 offset,void *element,int32 passed){
         
         
         
-        #if defined(QB64_LINUX) && defined(QB64_GUI)
+        #if defined(QB64_LINUX) && defined(QB64_GUI) && !defined(QB64_SDL)
             
             //X11 clipboard interface for Linux
             //SDL_SysWMinfo syswminfo;
@@ -25424,6 +25426,12 @@ void sub_put2(int32 i,int64 offset,void *element,int32 passed){
                     #else
                     tqbs=qbs_new_txt("[WINDOWS][64BIT]");
                 #endif
+                #elif defined(__ANDROID__)
+                #ifdef QB64_32
+                    tqbs=qbs_new_txt("[ANDROID][LINUX][32BIT]");
+                    #else
+                    tqbs=qbs_new_txt("[ANDROID][LINUX][64BIT]");
+                #endif
                 #elif defined(QB64_LINUX)
                 #ifdef QB64_32
                     tqbs=qbs_new_txt("[LINUX][32BIT]");
@@ -27450,7 +27458,7 @@ qbs *func__dir(qbs* context_in){
 extern void set_dynamic_info();
 int main( int argc, char* argv[] ){
     
-    #if defined(QB64_LINUX) && defined(X11)
+    #if defined(QB64_LINUX) && defined(X11) && !defined(QB64_SDL)
         XInitThreads();
     #endif
     
@@ -27712,6 +27720,8 @@ int main( int argc, char* argv[] ){
             }
         }
         chdir(exepath);
+        #elif defined(QB64_SDL)
+        qb64_sdl_init_working_directory();
         #elif defined(QB64_LINUX)
         {
             char pathbuf[65536];
@@ -28137,11 +28147,15 @@ int main( int argc, char* argv[] ){
         }
         window_exists=1;
         
-        GLenum err = glewInit();
-        if (GLEW_OK != err) {
-            alert( (char*)glewGetErrorString(err));
-        }
-        if (glewIsSupported("GL_EXT_framebuffer_object")) framebufferobjects_supported=1;
+        #ifdef QB64_SDL
+            framebufferobjects_supported = qb64_sdl_framebuffer_objects();
+        #else
+            GLenum err = glewInit();
+            if (GLEW_OK != err) {
+                alert( (char*)glewGetErrorString(err));
+            }
+            if (glewIsSupported("GL_EXT_framebuffer_object")) framebufferobjects_supported=1;
+        #endif
         
         glutDisplayFunc(GLUT_DISPLAY_REQUEST);
         
@@ -28160,7 +28174,7 @@ int main( int argc, char* argv[] ){
         glutPassiveMotionFunc(GLUT_PASSIVEMOTION_FUNC);
         glutReshapeFunc(GLUT_RESHAPE_FUNC);
         
-        #ifdef CORE_FREEGLUT
+        #if defined(CORE_FREEGLUT) || defined(QB64_SDL)
             glutMouseWheelFunc(GLUT_MOUSEWHEEL_FUNC);
         #endif
         
@@ -30017,7 +30031,34 @@ void scancodeup(uint8 scancode){
     }
 #endif
 
-#if defined(QB64_LINUX) && defined(QB64_GUI)
+#ifdef QB64_SDL
+    bool qb64_sdl_modifier_event(SDL_Keycode key, bool down) {
+        uint32 code;
+        switch (key) {
+        case SDLK_LSHIFT: code = QBVK_LSHIFT; break;
+        case SDLK_RSHIFT: code = QBVK_RSHIFT; break;
+        case SDLK_LCTRL: code = QBVK_LCTRL; break;
+        case SDLK_RCTRL: code = QBVK_RCTRL; break;
+        case SDLK_LALT: code = QBVK_LALT; break;
+        case SDLK_RALT: code = QBVK_RALT; break;
+        default: return false;
+        }
+        if (down) keydown_vk(VK + code); else keyup_vk(VK + code);
+        return true;
+    }
+    void qb64_sdl_focus_changed(bool focused) {
+        window_focused = focused ? -1 : 0;
+        if (!focused) {
+            for (uint32 key = VK + QBVK_RSHIFT; key <= VK + QBVK_MODE; ++key) {
+                if (keyheld(key)) keyup(key);
+            }
+        }
+    }
+    void qb64_sdl_close_requested() {
+        exit_value |= 1;
+        qbevent = 1;
+    }
+#elif defined(QB64_LINUX) && defined(QB64_GUI)
     extern "C" void qb64_os_event_linux(XEvent *event, Display *display, int *qb64_os_event_info){
         if (*qb64_os_event_info==OS_EVENT_PRE_PROCESSING){
             
@@ -30130,7 +30171,7 @@ void reinit_glut_callbacks(){
         glutMotionFunc(GLUT_MOTION_FUNC);
         glutPassiveMotionFunc(GLUT_PASSIVEMOTION_FUNC);
         glutReshapeFunc(GLUT_RESHAPE_FUNC);
-        #ifdef CORE_FREEGLUT
+        #if defined(CORE_FREEGLUT) || defined(QB64_SDL)
             glutMouseWheelFunc(GLUT_MOUSEWHEEL_FUNC);
         #endif
         

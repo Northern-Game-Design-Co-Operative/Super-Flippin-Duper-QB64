@@ -32,7 +32,12 @@
     #ifdef QB64_GUI
         #ifdef QB64_GLUT
             //This file only contains header stuff
-            #include "parts/core/src.c"
+            #ifdef QB64_SDL
+                #define QB64_GLES
+                #include "libqb/sdl_backend.h"
+            #else
+                #include "parts/core/src.c"
+            #endif
         #endif
     #endif
     
@@ -95,7 +100,7 @@
     #endif
     
     #ifdef QB64_GUI
-        #ifdef QB64_GLUT
+        #if defined(QB64_GLUT) && !defined(QB64_SDL)
             #include "parts/core/gl_headers/opengl_org_registery/glext.h"
         #endif
     #endif
@@ -254,6 +259,11 @@
     #define DEVICETYPE_KEYBOARD 2
     #define DEVICETYPE_MOUSE 3
     
+    // The QB64 compiler describes the 32-bit _MEM layout with four-byte
+    // alignment, including when the native ABI normally aligns int64 to eight.
+    #if defined(QB64_SDL) && defined(QB64_32)
+        #pragma pack(push, 4)
+    #endif
     struct mem_block{
         ptrszint offset;
         ptrszint size;
@@ -271,6 +281,10 @@
         int32 image;
         int32 sound;
     };
+    #if defined(QB64_SDL) && defined(QB64_32)
+        #pragma pack(pop)
+        static_assert(sizeof(mem_block) == 36, "Unexpected 32-bit QB64 _MEM layout");
+    #endif
     struct mem_lock{
         uint64 id;
         int32 type;//required to know what action to take (if any) when a request is made to free the block

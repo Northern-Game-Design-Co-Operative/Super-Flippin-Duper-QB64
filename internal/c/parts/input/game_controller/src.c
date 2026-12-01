@@ -197,7 +197,7 @@ if (device->numButtons==devices[i].buttons){
 //add new device
 i=device_last+1;
 if (i>device_max){
-	device_struct *devices=(device_struct*)realloc(devices,(device_max*2+1)*sizeof(device_struct));
+	devices=(device_struct*)realloc(devices,(device_max*2+1)*sizeof(device_struct));
 	device_max*=2;
 }
 memset(&devices[i],0,sizeof(device_struct));
@@ -252,6 +252,56 @@ if (devices[i].handle_int==device->deviceID){
 
 }
 
+#ifdef QB64_SDL
+
+void QB64_GAMEPAD_INIT() {}
+
+void QB64_GAMEPAD_POLL() {
+    for (const auto &event : qb64_sdl_gamepad_events()) {
+        Gamepad_device device{};
+        const double seconds = event.common.timestamp / 1000.0;
+        switch (event.type) {
+        case SDL_JOYDEVICEADDED: {
+            SDL_Joystick *joystick = SDL_JoystickOpen(event.jdevice.which);
+            if (!joystick)
+                break;
+            device.deviceID = SDL_JoystickInstanceID(joystick);
+            device.description = SDL_JoystickName(joystick);
+            if (!device.description)
+                device.description = "SDL joystick";
+            device.vendorID = SDL_JoystickGetVendor(joystick);
+            device.productID = SDL_JoystickGetProduct(joystick);
+            device.numAxes = SDL_JoystickNumAxes(joystick);
+            device.numButtons = SDL_JoystickNumButtons(joystick);
+            onDeviceAttached(&device, nullptr);
+            break;
+        }
+        case SDL_JOYDEVICEREMOVED:
+            device.deviceID = event.jdevice.which;
+            onDeviceRemoved(&device, nullptr);
+            if (auto *joystick = SDL_JoystickFromInstanceID(event.jdevice.which))
+                SDL_JoystickClose(joystick);
+            break;
+        case SDL_JOYAXISMOTION:
+            device.deviceID = event.jaxis.which;
+            onAxisMoved(&device, event.jaxis.axis, event.jaxis.value / 32767.0f, 0, seconds, nullptr);
+            break;
+        case SDL_JOYBUTTONDOWN:
+            device.deviceID = event.jbutton.which;
+            onButtonDown(&device, event.jbutton.button, seconds, nullptr);
+            break;
+        case SDL_JOYBUTTONUP:
+            device.deviceID = event.jbutton.which;
+            onButtonUp(&device, event.jbutton.button, seconds, nullptr);
+            break;
+        }
+    }
+}
+
+void QB64_GAMEPAD_SHUTDOWN() {}
+
+#else
+
 static void initGamepad() {
 	Gamepad_deviceAttachFunc(onDeviceAttached, (void *) 0x1);
 	Gamepad_deviceRemoveFunc(onDeviceRemoved, (void *) 0x2);
@@ -278,3 +328,5 @@ void QB64_GAMEPAD_SHUTDOWN(){
 	Gamepad_axisMoveFunc(NULL, (void *) 0x5);
 	Gamepad_shutdown();
 }
+
+#endif

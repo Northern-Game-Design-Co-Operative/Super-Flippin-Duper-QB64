@@ -150,6 +150,14 @@ int32 requestedKeyboardOverlayImage=0;
         glGenTextures(1,&texture);
         return (int32)texture;
     }
+
+    static void upload_hardware_texture(int width, int height, const void *pixels) {
+        #ifdef QB64_GLES
+            qb64_sdl_texture_image(width, height, pixels);
+        #else
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_BGRA, GL_UNSIGNED_BYTE, pixels);
+        #endif
+    }
     
     
     int32 new_hardware_img(int32 x, int32 y, uint32 *pixels, int32 flags){
@@ -191,17 +199,20 @@ int32 requestedKeyboardOverlayImage=0;
             //non-power of 2 dimensions fallback support    
             static int glerrorcode;
             glerrorcode=glGetError();//clear any previous errors
-            if (force_NPO2_fix==0) glTexImage2D (GL_TEXTURE_2D, 0, GL_RGBA, x, y, 0, GL_BGRA, GL_UNSIGNED_BYTE, pixels); 
+            if (force_NPO2_fix==0) upload_hardware_texture(x, y, pixels);
             glerrorcode=glGetError();
             if (glerrorcode!=0||force_NPO2_fix==1){
                 int32 nx=x,ny=y;
                 uint32 *npixels=NPO2_texture_generate(&nx,&ny,pixels);
-                glTexImage2D (GL_TEXTURE_2D, 0, GL_RGBA, nx, ny, 0, GL_BGRA, GL_UNSIGNED_BYTE,npixels);
+                upload_hardware_texture(nx, ny, npixels);
                 hardware_img->source_state.PO2_fix=PO2_FIX__EXPANDED;
                 hardware_img->PO2_w=nx;
                 hardware_img->PO2_h=ny;
                 glerrorcode=glGetError();	
                 if (glerrorcode){
+                    #ifdef QB64_GLES
+                        alert("OpenGL ES texture allocation failed");
+                    #else
                     gluBuild2DMipmaps(GL_TEXTURE_2D, GL_RGBA, x, y, GL_BGRA, GL_UNSIGNED_BYTE, pixels );
                     glerrorcode=glGetError();
                     if (glerrorcode){
@@ -211,6 +222,7 @@ int32 requestedKeyboardOverlayImage=0;
                     hardware_img->source_state.PO2_fix=PO2_FIX__MIPMAPPED;
                     hardware_img->PO2_w=x;
                     hardware_img->PO2_h=y;
+                    #endif
                 }
             }
             set_render_source(INVALID_HARDWARE_HANDLE);
@@ -227,7 +239,8 @@ int32 requestedKeyboardOverlayImage=0;
             //non-power of 2 dimensions fallback support
             static int glerrorcode;
             glerrorcode=glGetError();//clear any previous errors
-            if (force_NPO2_fix==0) glTexImage2D (GL_TEXTURE_2D, 0, GL_RGBA, hardware_img->w, hardware_img->h, 0, GL_BGRA, GL_UNSIGNED_BYTE, hardware_img->software_pixel_buffer);  
+            if (force_NPO2_fix==0)
+                upload_hardware_texture(hardware_img->w, hardware_img->h, hardware_img->software_pixel_buffer);
             glerrorcode=glGetError();
             if (glerrorcode!=0||force_NPO2_fix==1){
                 hardware_img->source_state.PO2_fix=PO2_FIX__EXPANDED;	
@@ -236,9 +249,12 @@ int32 requestedKeyboardOverlayImage=0;
                 uint32 *pixels=NPO2_texture_generate(&x,&y,hardware_img->software_pixel_buffer);
                 hardware_img->PO2_w=x;
                 hardware_img->PO2_h=y;
-                glTexImage2D (GL_TEXTURE_2D, 0, GL_RGBA, x, y, 0, GL_BGRA, GL_UNSIGNED_BYTE,pixels);
+                upload_hardware_texture(x, y, pixels);
                 glerrorcode=glGetError();	
                 if (glerrorcode){
+                    #ifdef QB64_GLES
+                        alert("OpenGL ES texture allocation failed");
+                    #else
                     gluBuild2DMipmaps(GL_TEXTURE_2D, GL_RGBA, hardware_img->w, hardware_img->h, GL_BGRA, GL_UNSIGNED_BYTE, hardware_img->software_pixel_buffer);
                     glerrorcode=glGetError();
                     if (glerrorcode){
@@ -248,6 +264,7 @@ int32 requestedKeyboardOverlayImage=0;
                     hardware_img->source_state.PO2_fix=PO2_FIX__MIPMAPPED;
                     hardware_img->PO2_w=hardware_img->w;
                     hardware_img->PO2_h=hardware_img->h;
+                    #endif
                 }
             }
             free(hardware_img->software_pixel_buffer);

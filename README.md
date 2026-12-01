@@ -1,6 +1,10 @@
-# QB64
+# Super Flippin Duper QB64
 
 ![QB64](source/qb64.png)
+
+Super Flippin Duper QB64 adds game builds for **iiRcade** and **Atari GameStation Go**
+to [QB64Official/qb64](https://github.com/QB64Official/qb64). See the
+[console build guide](tools/console/README.md) for host setup, packaging and the smoke game.
 
 QB64 is a modern extended BASIC+OpenGL language that retains QB4.5/QBasic compatibility and compiles native binaries for Windows (XP and up), Linux and macOS.
 =======

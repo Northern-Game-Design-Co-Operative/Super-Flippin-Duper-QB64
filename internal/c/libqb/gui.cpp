@@ -118,7 +118,11 @@ void sub__glrender(int32 method){
         }
         if (hardware_img->depthbuffer_handle){
             GLuint depthbuffer_handle=(GLuint)hardware_img->depthbuffer_handle;
-            glDeleteFramebuffersEXT(1, &depthbuffer_handle);
+            #ifdef QB64_GLES
+                glDeleteRenderbuffers(1, &depthbuffer_handle);
+            #else
+                glDeleteFramebuffersEXT(1, &depthbuffer_handle);
+            #endif
         }
         GLuint texture=(GLuint)hardware_img->texture_handle;
         glDeleteTextures(1, &texture);
@@ -426,7 +430,7 @@ void sub__glrender(int32 method){
                     //glBlendFuncSeparateEXT(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
                     glBlendFuncSeparateEXT(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE);
                     #else
-                    glBlendFuncSeparateOES(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE);
+                    qb64_sdl_blend_func_separate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE);
                 #endif
                 }else{
                 glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);

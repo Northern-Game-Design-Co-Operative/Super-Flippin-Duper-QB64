@@ -1912,6 +1912,11 @@ do{
 *__LONG_OS_BITS= 32 ;
 if(!qbevent)break;evnt(122);}while(r);
 }
+// Keep the bootstrap compiler's target pointer size in sync with source/qb64.bas.
+if (const char *targetBits = getenv("QB64_TARGET_BITS")) {
+    if (strcmp(targetBits, "32") == 0) *__LONG_OS_BITS = 32;
+    if (strcmp(targetBits, "64") == 0) *__LONG_OS_BITS = 64;
+}
 S_383:;
 if ((-(*__LONG_OS_BITS== 32 ))||new_error){
 if(qbevent){evnt(124);if(r)goto S_383;}
