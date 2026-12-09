@@ -1,6 +1,5 @@
 package com.jdvideogameproductions.qb64;
 
-import android.os.Bundle;
 import android.util.Log;
 import org.libsdl.app.SDLActivity;
 import java.io.File;
@@ -10,15 +9,19 @@ import java.io.InputStream;
 
 public final class GameActivity extends SDLActivity {
     @Override
-    protected void onCreate(Bundle state) {
+    public void loadLibraries() {
+        // SDL calls this before starting the native game and catches startup
+        // exceptions to show its error dialog. Never run with a partial install.
         try {
             for (String asset : getAssets().list("game")) {
                 installAsset("game/" + asset, new File(getFilesDir(), asset));
             }
         } catch (IOException error) {
             Log.e("QB64", "Could not install game assets", error);
+            throw new IllegalStateException("Could not prepare the game files. "
+                    + "Check available storage and try again.", error);
         }
-        super.onCreate(state);
+        super.loadLibraries();
     }
 
     private void installAsset(String name, File destination) throws IOException {
@@ -33,6 +36,9 @@ public final class GameActivity extends SDLActivity {
             return;
         }
         if (destination.exists()) {
+            if (!destination.isFile()) {
+                throw new IOException("Expected a file at " + destination);
+            }
             return;
         }
         File temporary = File.createTempFile(".asset-", ".tmp", destination.getParentFile());

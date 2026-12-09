@@ -122,6 +122,11 @@ DIM SHARED OS_BITS AS LONG, WindowTitle AS STRING
 OS_BITS = 64: IF INSTR(_OS$, "[32BIT]") THEN OS_BITS = 32
 IF ENVIRON$("QB64_TARGET_BITS") = "32" THEN OS_BITS = 32
 IF ENVIRON$("QB64_TARGET_BITS") = "64" THEN OS_BITS = 64
+IF OS_BITS = 32 THEN
+    UserDefine(1, 5) = "-1": UserDefine(1, 6) = "0"
+ELSE
+    UserDefine(1, 5) = "0": UserDefine(1, 6) = "-1"
+END IF
 
 IF OS_BITS = 32 THEN WindowTitle = "QB64 x32" ELSE WindowTitle = "QB64 x64"
 _TITLE WindowTitle
@@ -12667,7 +12672,7 @@ FOR i = 1 TO DEPENDENCY_LAST
 NEXT
 libqb$ = " libqb\os\" + o$ + "\libqb_" + depstr$ + ".o "
 PATH_SLASH_CORRECT libqb$
-IF _FILEEXISTS("internal\c\" + LTRIM$(RTRIM$(libqb$))) = 0 THEN
+IF No_C_Compile_Mode = 0 AND _FILEEXISTS("internal\c\" + LTRIM$(RTRIM$(libqb$))) = 0 THEN
     CHDIR "internal\c"
     IF os$ = "WIN" THEN
         SHELL _HIDE GDB_Fix("cmd /c c_compiler\bin\g++ -c -s -w -Wall libqb.cpp -D FREEGLUT_STATIC " + defines$ + " -o libqb\os\" + o$ + "\libqb_" + depstr$ + ".o") + " 2>> ..\..\" + compilelog$
@@ -24406,6 +24411,7 @@ SUB SetDependency (requirement)
 END SUB
 
 SUB Build (path$)
+    IF No_C_Compile_Mode THEN EXIT SUB
     previous_dir$ = _CWD$
 
     'Count the separators in the path

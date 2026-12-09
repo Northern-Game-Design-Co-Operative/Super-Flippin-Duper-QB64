@@ -1,0 +1,18 @@
+[
+  {"name":"literal","source":"a& = _SNDOPEN(\"music.wav\")\nb& = _LOADIMAGE(\"tile.png\", 32)\nf& = _LOADFONT(\"font.ttf\", 16)\nOPEN \"level.dat\" FOR INPUT AS #1\n"},
+  {"name":"constant","source":"CONST folder$ = \"music/\"\nCONST file$ = folder$ + \"intro.wav\"\na& = _SNDOPEN(file$)\n"},
+  {"name":"dynamic","source":"a& = _SNDOPEN(\"music/\" + track$)\n"},
+  {"name":"comments","source":"REM _SNDOPEN(\"fake.wav\")\n' _LOADIMAGE(\"fake.png\")\nPRINT \"_LOADFONT\"\n"},
+  {"name":"saves","source":"IF _FILEEXISTS(\"score.dat\") THEN OPEN \"score.dat\" FOR INPUT AS #1\nOPEN \"score.dat\" FOR OUTPUT AS #1\nOPEN \"log.txt\" FOR APPEND AS #2\nOPEN \"binary.dat\" FOR BINARY AS #3\n"},
+  {"name":"includes","source":"' $INCLUDE: 'one.bi'\n_SNDPLAYFILE \"out.wav\"\n","files":{"one.bi":"' $INCLUDE: 'two.bi'\n","two.bi":"a& = _LOADIMAGE(\"inside.png\")\n"}},
+  {"name":"missing","source":"' $INCLUDE: 'missing.bi'\n"},
+  {"name":"conditional","source":"$IF WINDOWS THEN\na& = _SNDOPEN(\"win.wav\")\n$ELSE\na& = _SNDOPEN(\"linux.wav\")\n$END IF\n$IF 64BIT THEN\na& = _SNDOPEN(\"64.wav\")\n$ELSE\na& = _SNDOPEN(\"32.wav\")\n$END IF\n"},
+  {"name":"unknown","source":"$IF CUSTOM THEN\na& = _SNDOPEN(\"one.wav\")\n$ELSE\na& = _SNDOPEN(\"two.wav\")\n$END IF\n"},
+  {"name":"continuation","source":"a& = _SNDOPEN(\"music/\" + _\n \"intro.wav\")\n"},
+  {"name":"unbalanced","source":"$IF LINUX THEN\na& = _SNDOPEN(\"one.wav\")\n"},
+  {"name":"directory","source":"CHDIR \"data\"\nOPEN \"level.dat\" FOR INPUT AS #1\n"},
+  {"name":"legacy","source":"OPEN \"I\", #1, \"level.dat\"\nOPEN \"O\", #2, \"save.dat\"\nBSAVE \"pixels.dat\", 0, 16\n"},
+  {"name":"dynamic_pc_constant","source":"CONST prefix$ = \"C:\\Music\\\"\n_SNDPLAYFILE prefix$ + song$\n"},
+  {"name":"repeated_include","source":"' $INCLUDE: 'repeated.bi'\n' $INCLUDE: 'repeated.bi'\n","files":{"repeated.bi":"_SNDPLAYFILE \"long_filename.wav\"\n"}},
+  {"name":"conditional_include","source":"$IF CUSTOM THEN\n' $INCLUDE: 'first.bi'\n$ELSE\n' $INCLUDE: 'second.bi'\n$END IF\n_SNDPLAYFILE song$\n","files":{"first.bi":"CONST song$ = \"first.wav\"\n","second.bi":"CONST song$ = \"second.wav\"\n"}}
+]

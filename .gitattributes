@@ -1,1 +1,4 @@
 /tools/console/*.sh text eol=lf
+/tools/console/tests/*.sh text eol=lf
+/tools/console/demos/*/upstream/* -text
+/tools/console/demos/*/assets/LICENSE -text

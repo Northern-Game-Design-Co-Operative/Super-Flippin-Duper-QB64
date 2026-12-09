@@ -1,1 +1,2 @@
-Please refer to licenses/COPYING.TXT for licensing details.
+See LICENSE for the license covering original Super Flippin Duper QB64 contributions.
+See licenses/COPYING.TXT for upstream QB64 and bundled library notices.

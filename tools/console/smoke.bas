@@ -3,6 +3,11 @@ _TITLE "QB64 console smoke test"
 READ x, y
 DATA 140,100
 DIM address AS _OFFSET
+$IF 32BIT THEN
+IF LEN(address) <> 4 THEN SYSTEM 4
+$ELSE
+IF LEN(address) <> 8 THEN SYSTEM 4
+$END IF
 IF INSTR(_OS$, "[32BIT]") THEN targetBytes% = 4 ELSE targetBytes% = 8
 IF LEN(address) <> targetBytes% THEN SYSTEM 2
 DIM blocks(0 TO 1) AS _MEM

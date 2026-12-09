@@ -27524,6 +27524,12 @@ int main( int argc, char* argv[] ){
     this_mouse_message_queue->lastIndex=65535;
     this_mouse_message_queue->queue=(mouse_message*)calloc(1,sizeof(mouse_message)*(this_mouse_message_queue->lastIndex+1));
     
+    #ifdef QB64_GAMESTATION_GO
+        // Firmware SDL and ALSA load shared system libraries. Finish SDL's
+        // initialization before miniaudio starts its device/resource threads.
+        // No game window is created until the normal display request below.
+        glutInit(&argc, argv);
+    #endif
     snd_init();
     
     
@@ -27925,6 +27931,9 @@ int main( int argc, char* argv[] ){
     
     #ifdef DEPENDENCY_DEVICEINPUT
         QB64_GAMEPAD_INIT();
+        #ifdef QB64_GAMESTATION_GO
+            QB64_GAMEPAD_POLL();
+        #endif
     #endif
     
     #ifdef QB64_WINDOWS
@@ -28008,7 +28017,13 @@ int main( int argc, char* argv[] ){
     
     if (!screen_hide) create_window=1;
     
-    while (!create_window){Sleep(100);}
+    while (!create_window){
+        #ifdef QB64_SDL
+            // A hidden/short-lived program can finish before creating a window.
+            qb64_sdl_check_exit();
+        #endif
+        Sleep(100);
+    }
     
     
     #ifdef QB64_GLUT
@@ -28353,7 +28368,11 @@ sub_close(NULL,0);
 
 snd_un_init();
 
+#ifdef QB64_SDL
+qb64_sdl_exit(exit_code);
+#else
 exit(exit_code);
+#endif
 }
 
 

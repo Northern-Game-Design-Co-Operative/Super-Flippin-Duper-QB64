@@ -348,6 +348,28 @@ static ma_result ma_modplay_init(ma_read_proc onRead, ma_seek_proc onSeek, ma_te
     pModplay->onTell = onTell;
     pModplay->pReadSeekTellUserData = pReadSeekTellUserData;
 
+#ifdef QB64_GAMESTATION_GO
+    // Let libxmp inspect its supported module headers through callbacks. Its
+    // memory loader would otherwise copy every MP3 just to reject its format.
+    xmp_callbacks probeCallbacks{};
+    probeCallbacks.read_func = [](void *dest, unsigned long size, unsigned long count, void *user) -> unsigned long {
+        if (!size || count > SIZE_MAX / size) return 0;
+        ma_modplay *player = (ma_modplay *)user;
+        size_t got = 0;
+        player->onRead(player->pReadSeekTellUserData, dest, size * count, &got);
+        return (unsigned long)(got / size);
+    };
+    probeCallbacks.seek_func = [](void *user, long offset, int whence) -> int {
+        return ma_modplay_of_callback__seek(user, offset, whence);
+    };
+    probeCallbacks.tell_func = [](void *user) -> long {
+        return (long)ma_modplay_of_callback__tell(user);
+    };
+    xmp_test_info probeInfo{};
+    if (xmp_test_module_from_callbacks(pModplay, probeCallbacks, &probeInfo) != 0) return MA_INVALID_FILE;
+    if (onSeek(pReadSeekTellUserData, 0, ma_seek_origin_start) != MA_SUCCESS) return MA_BAD_SEEK;
+#endif
+
     // Find the size of the file
     if (ma_modplay_of_callback__seek(pModplay, 0, SEEK_END) != 0)
     {

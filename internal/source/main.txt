@@ -1917,6 +1917,13 @@ if (const char *targetBits = getenv("QB64_TARGET_BITS")) {
     if (strcmp(targetBits, "32") == 0) *__LONG_OS_BITS = 32;
     if (strcmp(targetBits, "64") == 0) *__LONG_OS_BITS = 64;
 }
+// Built-in $IF 32BIT/64BIT flags must describe the target, not the host.
+for (int flag = 5; flag <= 6; ++flag) {
+    const ptrszint slot = (1 - __ARRAY_STRING_USERDEFINE[8]) +
+        (flag - __ARRAY_STRING_USERDEFINE[4]) * __ARRAY_STRING_USERDEFINE[6];
+    const bool enabled = *__LONG_OS_BITS == (flag == 5 ? 32 : 64);
+    qbs_set((qbs*)((uint64*)__ARRAY_STRING_USERDEFINE[0])[slot], qbs_new_txt(enabled ? "-1" : "0"));
+}
 S_383:;
 if ((-(*__LONG_OS_BITS== 32 ))||new_error){
 if(qbevent){evnt(124);if(r)goto S_383;}
@@ -53344,7 +53351,7 @@ SUB_PATH_SLASH_CORRECT(__STRING_LIBQB);
 qbs_cleanup(qbs_tmp_base,0);
 if(!qbevent)break;evnt(12667);}while(r);
 S_14986:;
-if ((qbs_cleanup(qbs_tmp_base,-(func__fileexists(qbs_add(qbs_new_txt_len("internal\\c\\",11),qbs_ltrim(qbs_rtrim(__STRING_LIBQB))))== 0 )))||new_error){
+if (!*__LONG_NO_C_COMPILE_MODE && ((qbs_cleanup(qbs_tmp_base,-(func__fileexists(qbs_add(qbs_new_txt_len("internal\\c\\",11),qbs_ltrim(qbs_rtrim(__STRING_LIBQB))))== 0 )))||new_error)){
 if(qbevent){evnt(12668);if(r)goto S_14986;}
 do{
 sub_chdir(qbs_new_txt_len("internal\\c",10));
@@ -111669,6 +111676,8 @@ if ((tmp_mem_static_pointer>=mem_static)&&(tmp_mem_static_pointer<=mem_static_li
 cmem_sp=tmp_cmem_sp;
 }
 void SUB_BUILD(qbs*_SUB_BUILD_STRING_PATH){
+// Translation-only cross builds do not need desktop runtime libraries.
+if (*__LONG_NO_C_COMPILE_MODE) return;
 qbs *tqbs;
 ptrszint tmp_long;
 int32 tmp_fileno;

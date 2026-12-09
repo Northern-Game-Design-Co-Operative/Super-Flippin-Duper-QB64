@@ -20,6 +20,10 @@
 #include "audio.h"
 #include <algorithm>
 #include <vector>
+#ifdef QB64_GAMESTATION_GO
+#include <string>
+#include <sys/stat.h>
+#endif
 // Enable Ogg Vorbis decoding
 #define STB_VORBIS_HEADER_ONLY
 #include "extras/stb_vorbis.c"
@@ -445,6 +449,9 @@ struct SoundHandle
     SampleFrameBlockQueue *rawQueue; // Raw sample frame queue
     void *memLockOffset;             // This is a pointer from new_mem_lock()
     uint64 memLockId;                // This is mem_lock_id created by new_mem_lock()
+#ifdef QB64_GAMESTATION_GO
+    std::string sourcePath;          // Reopen streamed music when _SNDCOPY is used.
+#endif
 
     SoundHandle(const SoundHandle &) = delete;      // No default copy constructor
     SoundHandle &operator=(SoundHandle &) = delete; // No assignment operator
@@ -586,6 +593,9 @@ struct AudioEngine
         soundHandles[h]->memLockId = INVALID_MEM_LOCK;
         soundHandles[h]->memLockOffset = nullptr;
         soundHandles[h]->isUsed = true;
+#ifdef QB64_GAMESTATION_GO
+        soundHandles[h]->sourcePath.clear();
+#endif
 
         AUDIO_DEBUG_PRINT("Sound handle %i returned", h);
 
@@ -657,6 +667,40 @@ struct AudioEngine
 //-----------------------------------------------------------------------------------------------------
 // This keeps track of the audio engine state
 static AudioEngine audioEngine;
+#ifdef QB64_GAMESTATION_GO
+// Keep ordinary short effects buffered, but never decode a long music track
+// into one allocation by default. File size alone is insufficient for MP3/Ogg.
+// Probe small files with a fixed buffer and a decoded-byte ceiling. Do NOT use
+// ma_decoder_get_length_in_pcm_frames: that scans an entire MP3 in this version.
+static bool go_audio_should_stream(const char *path) {
+    struct stat info{};
+    if (stat(path, &info) == 0 && info.st_size >= 1024 * 1024) return true;
+    ma_decoder decoder;
+    ma_decoder_config config = ma_decoder_config_init(ma_format_f32, 0, audioEngine.sampleRate);
+    if (ma_decoder_init_file(path, &config, &decoder) != MA_SUCCESS)
+        return false; // Preserve the custom MIDI/module decoders' existing path.
+    ma_uint32 channels = 0;
+    const ma_result formatResult = ma_decoder_get_data_format(&decoder, nullptr, &channels, nullptr, nullptr, 0);
+    bool stream = formatResult != MA_SUCCESS || !channels || channels > 32;
+    if (!stream) {
+        float samples[4096];
+        const ma_uint64 framesPerRead = 4096 / channels;
+        const ma_uint64 frameLimit = (8 * 1024 * 1024) / (sizeof(float) * channels);
+        ma_uint64 total = 0;
+        while (total < frameLimit) {
+            ma_uint64 got = 0;
+            const ma_result result = ma_decoder_read_pcm_frames(&decoder, samples,
+                std::min(framesPerRead, frameLimit - total), &got);
+            total += got;
+            if (result == MA_AT_END || !got) break;
+            if (result != MA_SUCCESS) { stream = true; break; }
+        }
+        stream = stream || total >= frameLimit;
+    }
+    ma_decoder_uninit(&decoder);
+    return stream;
+}
+#endif
 //-----------------------------------------------------------------------------------------------------
 
 //-----------------------------------------------------------------------------------------------------
@@ -1557,6 +1601,12 @@ int32_t func__sndopen(qbs *fileName, qbs *requirements, int32_t passed)
     qbs_set(fileNameZ, qbs_add(fileName, qbs_new_txt_len("\0", 1))); // s1 = filename + CHR$(0)
     if (fileNameZ->len == 1)
         return INVALID_SOUND_HANDLE; // Return INVALID_SOUND_HANDLE if file name is null length string
+#ifdef QB64_GAMESTATION_GO
+    for (int32_t index = 0; index < fileNameZ->len - 1; ++index) {
+        if (fileNameZ->chr[index] == '\\')
+            fileNameZ->chr[index] = '/';
+    }
+#endif
 
     // Alocate a sound handle
     int32_t handle = audioEngine.AllocateSoundHandle();
@@ -1578,6 +1628,24 @@ int32_t func__sndopen(qbs *fileName, qbs *requirements, int32_t passed)
         audioEngine.soundHandles[handle]->maFlags |= MA_SOUND_FLAG_DECODE; // Else decode and load the whole sound in memory
     }
 
+#ifdef QB64_GAMESTATION_GO
+    // MEMORY is an explicit opt-out for programs that need _MEMSOUND. Existing
+    // STREAM requests remain authoritative. Legacy capability strings (VOL,
+    // SYNC, etc.) must not accidentally bypass the large-file protection.
+    const bool forceMemory = passed && requirements->len &&
+        func_instr(1, reqs, qbs_new_txt("MEMORY"), 1);
+    if (!(audioEngine.soundHandles[handle]->maFlags & MA_SOUND_FLAG_STREAM)) {
+        if (forceMemory) audioEngine.soundHandles[handle]->maFlags |= MA_SOUND_FLAG_DECODE;
+        else if (go_audio_should_stream((const char *)fileNameZ->chr)) {
+            audioEngine.soundHandles[handle]->maFlags &= ~MA_SOUND_FLAG_DECODE;
+            audioEngine.soundHandles[handle]->maFlags |= MA_SOUND_FLAG_STREAM;
+            fprintf(stderr, "GSG audio: streaming '%s' to limit music memory\n", fileNameZ->chr);
+        }
+    }
+    char *absolutePath = realpath((const char *)fileNameZ->chr, NULL);
+    audioEngine.soundHandles[handle]->sourcePath = absolutePath ? absolutePath : (const char *)fileNameZ->chr;
+    free(absolutePath);
+#endif
     // Forward the request to miniaudio to open the sound file
     audioEngine.maResult = ma_sound_init_from_file(&audioEngine.maEngine, (const char *)fileNameZ->chr, audioEngine.soundHandles[handle]->maFlags, NULL, NULL,
                                                    &audioEngine.soundHandles[handle]->maSound);
@@ -1586,6 +1654,9 @@ int32_t func__sndopen(qbs *fileName, qbs *requirements, int32_t passed)
     if (audioEngine.maResult != MA_SUCCESS)
     {
         AUDIO_DEBUG_PRINT("'%s' failed to open", fileNameZ->chr);
+#ifdef QB64_GAMESTATION_GO
+        fprintf(stderr, "GSG audio: could not open '%s' (miniaudio %d)\n", fileNameZ->chr, audioEngine.maResult);
+#endif
         audioEngine.soundHandles[handle]->isUsed = false;
         return INVALID_SOUND_HANDLE;
     }
@@ -1635,6 +1706,17 @@ int32_t func__sndcopy(int32_t src_handle)
     audioEngine.soundHandles[dst_handle]->maFlags = audioEngine.soundHandles[src_handle]->maFlags; // Copy the flags
 
     // Initialize a new copy of the sound
+#ifdef QB64_GAMESTATION_GO
+    audioEngine.soundHandles[dst_handle]->sourcePath = audioEngine.soundHandles[src_handle]->sourcePath;
+    if ((audioEngine.soundHandles[src_handle]->maFlags & MA_SOUND_FLAG_STREAM) &&
+        !audioEngine.soundHandles[src_handle]->sourcePath.empty()) {
+        // miniaudio cannot clone a stream's data source. Reopen an independent
+        // stream at frame zero, matching the normal copy's initial position.
+        audioEngine.maResult = ma_sound_init_from_file(&audioEngine.maEngine,
+            audioEngine.soundHandles[dst_handle]->sourcePath.c_str(), audioEngine.soundHandles[dst_handle]->maFlags,
+            NULL, NULL, &audioEngine.soundHandles[dst_handle]->maSound);
+    } else
+#endif
     audioEngine.maResult = ma_sound_init_copy(&audioEngine.maEngine, &audioEngine.soundHandles[src_handle]->maSound,
                                               audioEngine.soundHandles[dst_handle]->maFlags, NULL, &audioEngine.soundHandles[dst_handle]->maSound);
 
@@ -2100,6 +2182,11 @@ mem_block func__memsound(int32_t handle, int32_t targetChannel)
     static ma_uint32 channels;
     static ma_uint64 sampleFrames;
     static ma_resource_manager_data_buffer *ds;
+#ifdef QB64_GAMESTATION_GO
+    if (audioEngine.isInitialized && IS_SOUND_HANDLE_VALID(handle) &&
+        (audioEngine.soundHandles[handle]->maFlags & MA_SOUND_FLAG_STREAM))
+        fprintf(stderr, "GSG audio: _MEMSOUND needs buffered audio; use _SNDOPEN(path, \"MEMORY\") only when the decoded sound fits in RAM\n");
+#endif
 
     // The sound cannot be steaming and must be completely decoded in memory
     if (!audioEngine.isInitialized || !IS_SOUND_HANDLE_VALID(handle) || audioEngine.soundHandles[handle]->type != SoundType::Static ||
@@ -2248,6 +2335,13 @@ void snd_init()
     audioEngine.isInitialized = true;
 
     AUDIO_DEBUG_PRINT("Audio engine initialized at %uHz sample rate", audioEngine.sampleRate);
+#ifdef QB64_GAMESTATION_GO
+    if (const auto device = ma_engine_get_device(&audioEngine.maEngine)) {
+        std::fprintf(stderr, "GSG audio: backend=%s, device=%s, rate=%u Hz, channels=%u\n",
+                     ma_get_backend_name(device->pContext->backend), device->playback.name,
+                     audioEngine.sampleRate, ma_engine_get_channels(&audioEngine.maEngine));
+    }
+#endif
 
     // Reserve sound handle 0 so that nothing else can use it
     // We will use this handle internally for Play(), Beep(), Sound() etc.

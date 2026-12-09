@@ -145,6 +145,8 @@ bool qb64_sdl_fixed_display();
 void qb64_sdl_blend_func_separate(GLenum src, GLenum dst, GLenum srcAlpha, GLenum dstAlpha);
 void qb64_sdl_texture_image(int width, int height, const void *bgra);
 void qb64_sdl_init_working_directory();
+[[noreturn]] void qb64_sdl_exit(int code);
+void qb64_sdl_check_exit();
 #ifdef DEPENDENCY_DEVICEINPUT
 std::vector<SDL_Event> qb64_sdl_gamepad_events();
 #endif

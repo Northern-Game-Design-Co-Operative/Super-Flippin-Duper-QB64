@@ -1,0 +1,20 @@
+BSD Zero Clause License (0BSD)
+
+Copyright (c) 2026 JD Video Game Productions
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.
+
+Scope: This license covers original Super Flippin Duper QB64 contributions
+owned by JD Video Game Productions. Inherited QB64 code is licensed under MIT
+by Galleon and the QB64 Team. See licenses/COPYING.TXT for the QB64 copyright,
+MIT terms, and bundled library notices. Demos and their assets carry the
+licenses documented with their source.

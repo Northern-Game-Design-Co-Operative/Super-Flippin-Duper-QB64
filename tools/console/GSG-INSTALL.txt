@@ -1,0 +1,52 @@
+Install a QB64 game in the GameStation Go community menu
+
+1. On the SD card, extract the contents of this ZIP directly into this folder:
+   bin/super-flippin-duper-qb64/{game_id}
+   The folder should contain launch.sh and the game executable directly.
+2. Copy "{menu_file}" from the package to Games/Super Flippin Duper QB64/
+   on the SD card. Create the folder if needed. The file already contains the
+   game ID. Keep its .qb64 extension.
+3. Copy go-menu.sh from this package to bin/super-flippin-duper-qb64/go-menu.sh.
+4. Back up the SD card's start_local_sd_custom.sh. Append this line once:
+   . /sdcard/bin/super-flippin-duper-qb64/go-menu.sh
+5. Back up bin/AGSG_CCF_FE/extensions_cfg.txt. Append this line once:
+   Super Flippin Duper QB64:qb64
+6. Restart the community menu.
+
+Steps 3-5 are shared by all QB64 games. If upgrading from an older compiler,
+replace the shared go-menu.sh with the copy from this package. Add the lines
+in steps 4-5 only if they are missing.
+Keep existing launch customizations and menu entries when editing these files.
+This integration requires community firmware with start_local_sd_custom.sh support.
+
+Default controls: D-pad = arrow keys, A = Space, B = left Control, Home = exit.
+Games can handle these inputs differently. In the smoke test, move the square
+with the D-pad and press A for a tone. Press Home to return to the menu.
+
+If the game appears in the menu but fails to start, open
+bin/super-flippin-duper-qb64/last-launch.log on the SD card. If the hook reached
+the game, it also points to last-run.log in the game's installation folder.
+If last-launch.log is missing or still shows an older attempt, check steps 3-5.
+For a missing menu entry, also check that Windows did not add .txt to .qb64.
+
+Keep the named game executable, go-display and launch.sh together. Preserve all packaged asset paths
+and filename capitalization. The compiler packs sounds named directly in
+_SNDOPEN and _SNDPLAYFILE. For other files or sound paths built at runtime,
+choose the game files folder in the compiler app or pass -Assets (Windows)
+or --assets (Linux).
+
+Optional system artwork belongs to the launcher theme. For the GSG theme,
+place your files under bin/AGSG_CCF_FE/themes/GSG/ and name them
+Super Flippin Duper QB64.png. Use systems/ for the carousel image, logos/
+for the system logo, and bg/ for the background. Use your chosen theme's
+folder if you have selected another theme.
+
+Before updating a game, back up its installed directory and saves. If the game
+already appears in the menu, keep its existing entry and use the install
+folder named on that file's first line. Extract the new package into a fresh
+directory, then restore your save files as needed. Do not blindly merge versions:
+removed assets from an old package may otherwise remain.
+
+Compilation and automated tests do not establish hardware compatibility for
+every game or firmware revision. Verify graphics, sound, controls, exit and
+relaunch on your device before distributing a game.

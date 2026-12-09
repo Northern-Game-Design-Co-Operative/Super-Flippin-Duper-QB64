@@ -1,0 +1,86 @@
+[
+  {
+    "id": "snake",
+    "title": "Snake",
+    "repository": "https://github.com/SkyQuest99/SnakeGameCopyQB64",
+    "commit": "f330d06c2c5d794248ab3bb7c38916c36b1e4e14",
+    "license": "MIT",
+    "source": "snake/snake.bas",
+    "upstream": "snake/upstream/SnakeGameCopy.bas",
+    "upstream_sha256": "422440b683a009124fe4f09b791b571abd688cc73fe1a1966ba54dfc193257e0",
+    "license_sha256": "d45479c7fe9362ba9af88fdac8a25f30a0f9dfa8ef64eccfee79bdb4eb82be58",
+    "marker": "snake-ok.txt"
+  },
+  {
+    "id": "nishikihebi",
+    "title": "Nishikihebi",
+    "repository": "https://github.com/munet8/nishikihebi",
+    "commit": "35aebefa3a0ae8b60ddbae19db61b2e1569736b5",
+    "license": "BSD-3-Clause",
+    "source": "nishikihebi/nishikihebi.bas",
+    "upstream": "nishikihebi/upstream/nishikih.bas",
+    "upstream_sha256": "25d501ff905b27cfba40991b50aede0bed14e9bacffa74d16e072d358cf7fa59",
+    "license_sha256": "4fc29cb5abf95d934cb9b679a09cddb0fe9904bfdab030761fa2399fef619a38",
+    "marker": "nishikihebi-ok.txt"
+  },
+  {
+    "id": "box-zombies",
+    "title": "Box Zombies",
+    "repository": "https://github.com/vivid-pixel/box-zombies",
+    "commit": "4aa6dba7bad027bc5681d6c51918b9f215f69182",
+    "license": "GPL-3.0",
+    "source": "box-zombies/box-zombies.bas",
+    "upstream": "box-zombies/upstream/box_zombies.bas",
+    "upstream_sha256": "192483824f78d28d5d5e652b4e1bf23beece54e3500b6917e2b07bb2c5dfaa4e",
+    "license_sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+    "marker": "box-zombies-ok.txt"
+  },
+  {
+    "source": "galactic-defender/galactic-defender.bas",
+    "id": "galactic-defender",
+    "license_sha256": "654756de03f6eff47efdf35be67bd6ef8e19704b9855a5d9db52c924b99ddb03",
+    "marker": "galactic-defender-ok.txt",
+    "repository": "https://github.com/Yoraikou/Galactic-Defender",
+    "upstream": "galactic-defender/upstream/Galactic Defender.bas",
+    "upstream_sha256": "1483f66b391d57656341375f71eb515d5e08fd2c021ae001243a531c26a344e5",
+    "license": "MIT",
+    "commit": "342c3e955055a73464c0ab47d3a2b4a96fedb465",
+    "title": "Galactic Defender",
+    "asset_sha256": {}
+  },
+  {
+    "source": "lineup-minesweeper/lineup-minesweeper.bas",
+    "id": "lineup-minesweeper",
+    "license_sha256": "60df13ebe98c5fed8b2cee1c58db8d6628459e7f704a16ef59b2891944cf1218",
+    "marker": "lineup-minesweeper-ok.txt",
+    "repository": "https://github.com/xenosoz/lineup-minesweeper",
+    "upstream": "lineup-minesweeper/upstream/lineup.bas",
+    "upstream_sha256": "0542a9d98f87f1dab795f2eb6a4389925fccf697c148ed0bd70df9d5e520717e",
+    "license": "MIT",
+    "commit": "8fbf9230510ef5c18a2efff65277798515df6e80",
+    "title": "Lineup Minesweeper",
+    "asset_sha256": {}
+  },
+  {
+    "source": "desert-rally/desert-rally.bas",
+    "id": "desert-rally",
+    "license_sha256": "a5c7df139011a5d1e75df4e4b0254aa9b3fee2fbab9ec851444f8d282b4d526e",
+    "marker": "desert-rally-ok.txt",
+    "repository": "https://github.com/w84death/qbasic",
+    "upstream": "desert-rally/upstream/desert_rally.bas",
+    "upstream_sha256": "c1149d26c616be7535c4786d7e6d53c7ca2105143bad6591ad03ecd1d6aaa666",
+    "license": "MIT",
+    "commit": "37a75b087ad511040fd4c1132d6af36a3958aa74",
+    "title": "Desert Rally",
+    "asset_sha256": {
+      "grass.png": "4138be6c5e62ec756bbc546a5661fbbb7df92ff41365479509c696daf1ff7fd7",
+      "road_band_left.png": "2d6db802d92e561189cd3b8340ed2a2fefcf1f0820013ef5b87d151a7c22b483",
+      "road_band_right.png": "437d77122cfd6ce86992a90e9aa54bf3ff5b4cb7b9ec854f950ec43f204409be",
+      "road_hole.png": "4314c49fda8da9654b8022306632ef03d1addf79dd6bb05ed23bdbc1beb9bbb5",
+      "road_normal.png": "229141ee89b74c185d184a9102ef4e0c35d3b0cccc3aa7b77f741f060a7945d5",
+      "vehicle.png": "005aef4e279d6aab23d3ff783598420c9504e3d1efc93579a5b31155b038db84",
+      "vehicle_left.png": "5674310b56ac0a1bbfb998f5bd38e3c6dfc470c1baf70d23b5bbddd720255e9d",
+      "vehicle_right.png": "1f0da9d740bc7f4b4a7655de55b5aaba7efe3da555add9fddc2a8dbb26160f96"
+    }
+  }
+]

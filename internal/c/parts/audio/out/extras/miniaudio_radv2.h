@@ -385,6 +385,17 @@ static ma_result ma_radv2_init(ma_read_proc onRead, ma_seek_proc onSeek, ma_tell
     pRadv2->onTell = onTell;
     pRadv2->pReadSeekTellUserData = pReadSeekTellUserData;
 
+#ifdef QB64_GAMESTATION_GO
+    // The resource manager probes custom decoders before MP3/WAV. Reject other
+    // formats before allocating a buffer the size of an entire music file.
+    unsigned char signature[16];
+    size_t signatureBytes = 0;
+    if (onRead(pReadSeekTellUserData, signature, sizeof(signature), &signatureBytes) != MA_SUCCESS ||
+        signatureBytes != sizeof(signature) || memcmp(signature, "RAD by REALiTY!!", sizeof(signature)) != 0)
+        return MA_INVALID_FILE;
+    if (onSeek(pReadSeekTellUserData, 0, ma_seek_origin_start) != MA_SUCCESS) return MA_BAD_SEEK;
+#endif
+
     // Find the size of the file
     if (ma_radv2_of_callback__seek(pRadv2, 0, SEEK_END) != 0)
     {

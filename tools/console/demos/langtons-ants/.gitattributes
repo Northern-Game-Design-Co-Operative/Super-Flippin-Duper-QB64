@@ -1,0 +1,3 @@
+# Keep pinned upstream bytes intact for the documented SHA-256 provenance.
+upstream/* -text
+assets/LICENSE -text

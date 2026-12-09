@@ -1,0 +1,1537 @@
+{
+  "autoFire": [
+    { "id": "DpadAutoFire", "label": "D-Pad auto firing", "default": "off", "choices": [{"id":"off","label":"OFF"},{"id":"on","label":"ON"}] },
+    { "id": "DpadAutoFireRate", "label": "Fires per second", "default": 20, "type": "integer", "min": 1, "max": 60 },
+    { "id": "DpadAutoFireMode", "label": "Firing mode", "default": "taps", "choices": [{"id":"taps","label":"Simulated taps"},{"id":"repeat","label":"Key repeat"}] },
+    { "id": "DpadPressDurationMs", "label": "Press duration (ms)", "default": 25, "type": "integer", "min": 1, "max": 999 },
+    { "id": "DpadRepeatDelayMs", "label": "Repeat delay (ms)", "default": 0, "type": "integer", "min": 0, "max": 5000 }
+  ],
+  "inputs": [
+    {
+      "id": "Left",
+      "label": "D-pad left",
+      "default": "left",
+      "go": true,
+      "group": "Buttons"
+    },
+    {
+      "id": "Right",
+      "label": "D-pad right",
+      "default": "right",
+      "go": true,
+      "group": "Buttons"
+    },
+    {
+      "id": "Up",
+      "label": "D-pad up",
+      "default": "up",
+      "go": true,
+      "group": "Buttons"
+    },
+    {
+      "id": "Down",
+      "label": "D-pad down",
+      "default": "down",
+      "go": true,
+      "group": "Buttons"
+    },
+    {
+      "id": "A",
+      "label": "A",
+      "default": "space",
+      "go": true,
+      "group": "Buttons"
+    },
+    {
+      "id": "B",
+      "label": "B",
+      "default": "lctrl",
+      "go": true,
+      "group": "Buttons"
+    },
+    {
+      "id": "X",
+      "label": "X",
+      "default": "x",
+      "go": true,
+      "group": "Buttons"
+    },
+    {
+      "id": "Y",
+      "label": "Y",
+      "default": "y",
+      "go": true,
+      "group": "Buttons"
+    },
+    {
+      "id": "Start",
+      "label": "Start",
+      "default": "return",
+      "go": true,
+      "group": "Buttons"
+    },
+    {
+      "id": "Back",
+      "label": "Select / Back",
+      "default": "escape",
+      "go": true,
+      "group": "Buttons"
+    },
+    {
+      "id": "L1",
+      "label": "L1 / left shoulder",
+      "default": "none",
+      "go": true,
+      "group": "Buttons",
+      "goOnly": false
+    },
+    {
+      "id": "R1",
+      "label": "R1 / right shoulder",
+      "default": "none",
+      "go": true,
+      "group": "Buttons",
+      "goOnly": false
+    },
+    {
+      "id": "L2",
+      "label": "L2 / left trigger",
+      "default": "none",
+      "go": true,
+      "group": "Buttons",
+      "goOnly": false
+    },
+    {
+      "id": "R2",
+      "label": "R2 / right trigger",
+      "default": "none",
+      "go": true,
+      "group": "Buttons",
+      "goOnly": false
+    },
+    {
+      "id": "Settings",
+      "label": "Settings",
+      "default": "escape",
+      "go": true,
+      "group": "Buttons",
+      "goOnly": true
+    },
+    {
+      "id": "Credit",
+      "label": "Credit",
+      "default": "5",
+      "go": true,
+      "group": "Buttons",
+      "goOnly": true
+    },
+    {
+      "id": "Keypad0",
+      "label": "Keypad 0",
+      "default": "0",
+      "go": true,
+      "goOnly": true,
+      "group": "Keypad"
+    },
+    {
+      "id": "Keypad1",
+      "label": "Keypad 1",
+      "default": "1",
+      "go": true,
+      "goOnly": true,
+      "group": "Keypad"
+    },
+    {
+      "id": "Keypad2",
+      "label": "Keypad 2",
+      "default": "2",
+      "go": true,
+      "goOnly": true,
+      "group": "Keypad"
+    },
+    {
+      "id": "Keypad3",
+      "label": "Keypad 3",
+      "default": "3",
+      "go": true,
+      "goOnly": true,
+      "group": "Keypad"
+    },
+    {
+      "id": "Keypad4",
+      "label": "Keypad 4",
+      "default": "4",
+      "go": true,
+      "goOnly": true,
+      "group": "Keypad"
+    },
+    {
+      "id": "Keypad5",
+      "label": "Keypad 5",
+      "default": "5",
+      "go": true,
+      "goOnly": true,
+      "group": "Keypad"
+    },
+    {
+      "id": "Keypad6",
+      "label": "Keypad 6",
+      "default": "6",
+      "go": true,
+      "goOnly": true,
+      "group": "Keypad"
+    },
+    {
+      "id": "Keypad7",
+      "label": "Keypad 7",
+      "default": "7",
+      "go": true,
+      "goOnly": true,
+      "group": "Keypad"
+    },
+    {
+      "id": "Keypad8",
+      "label": "Keypad 8",
+      "default": "8",
+      "go": true,
+      "goOnly": true,
+      "group": "Keypad"
+    },
+    {
+      "id": "Keypad9",
+      "label": "Keypad 9",
+      "default": "9",
+      "go": true,
+      "goOnly": true,
+      "group": "Keypad"
+    },
+    {
+      "id": "KeypadStar",
+      "label": "Keypad *",
+      "default": "asterisk",
+      "go": true,
+      "goOnly": true,
+      "group": "Keypad"
+    },
+    {
+      "id": "KeypadHash",
+      "label": "Keypad #",
+      "default": "hash",
+      "go": true,
+      "goOnly": true,
+      "group": "Keypad"
+    },
+    {
+      "id": "Home",
+      "label": "Home",
+      "default": "exit",
+      "go": true,
+      "goOnly": true,
+      "group": "Buttons"
+    },
+    {
+      "id": "TrackballLeft",
+      "label": "Trackball left",
+      "default": "none",
+      "go": true,
+      "goOnly": true,
+      "group": "Motion keys"
+    },
+    {
+      "id": "TrackballRight",
+      "label": "Trackball right",
+      "default": "none",
+      "go": true,
+      "goOnly": true,
+      "group": "Motion keys"
+    },
+    {
+      "id": "TrackballUp",
+      "label": "Trackball up",
+      "default": "none",
+      "go": true,
+      "goOnly": true,
+      "group": "Motion keys"
+    },
+    {
+      "id": "TrackballDown",
+      "label": "Trackball down",
+      "default": "none",
+      "go": true,
+      "goOnly": true,
+      "group": "Motion keys"
+    },
+    {
+      "id": "SpinnerLeft",
+      "label": "Spinner counterclockwise",
+      "default": "none",
+      "go": true,
+      "goOnly": true,
+      "group": "Motion keys"
+    },
+    {
+      "id": "SpinnerRight",
+      "label": "Spinner clockwise",
+      "default": "none",
+      "go": true,
+      "goOnly": true,
+      "group": "Motion keys"
+    }
+  ],
+  "keys": [
+    {
+      "id": "none",
+      "label": "Unassigned",
+      "sdl": "SDLK_UNKNOWN"
+    },
+    {
+      "id": "left",
+      "label": "Left arrow",
+      "sdl": "SDLK_LEFT"
+    },
+    {
+      "id": "right",
+      "label": "Right arrow",
+      "sdl": "SDLK_RIGHT"
+    },
+    {
+      "id": "up",
+      "label": "Up arrow",
+      "sdl": "SDLK_UP"
+    },
+    {
+      "id": "down",
+      "label": "Down arrow",
+      "sdl": "SDLK_DOWN"
+    },
+    {
+      "id": "space",
+      "label": "Space",
+      "sdl": "SDLK_SPACE"
+    },
+    {
+      "id": "return",
+      "label": "Enter",
+      "sdl": "SDLK_RETURN"
+    },
+    {
+      "id": "escape",
+      "label": "Escape",
+      "sdl": "SDLK_ESCAPE"
+    },
+    {
+      "id": "tab",
+      "label": "Tab",
+      "sdl": "SDLK_TAB"
+    },
+    {
+      "id": "backspace",
+      "label": "Backspace",
+      "sdl": "SDLK_BACKSPACE"
+    },
+    {
+      "id": "lctrl",
+      "label": "Left Ctrl",
+      "sdl": "SDLK_LCTRL"
+    },
+    {
+      "id": "rctrl",
+      "label": "Right Ctrl",
+      "sdl": "SDLK_RCTRL"
+    },
+    {
+      "id": "lshift",
+      "label": "Left Shift",
+      "sdl": "SDLK_LSHIFT"
+    },
+    {
+      "id": "rshift",
+      "label": "Right Shift",
+      "sdl": "SDLK_RSHIFT"
+    },
+    {
+      "id": "lalt",
+      "label": "Left Alt",
+      "sdl": "SDLK_LALT"
+    },
+    {
+      "id": "ralt",
+      "label": "Right Alt",
+      "sdl": "SDLK_RALT"
+    },
+    {
+      "id": "a",
+      "label": "a (lowercase)",
+      "sdl": "SDLK_a"
+    },
+    {
+      "id": "b",
+      "label": "b (lowercase)",
+      "sdl": "SDLK_b"
+    },
+    {
+      "id": "c",
+      "label": "c (lowercase)",
+      "sdl": "SDLK_c"
+    },
+    {
+      "id": "d",
+      "label": "d (lowercase)",
+      "sdl": "SDLK_d"
+    },
+    {
+      "id": "e",
+      "label": "e (lowercase)",
+      "sdl": "SDLK_e"
+    },
+    {
+      "id": "f",
+      "label": "f (lowercase)",
+      "sdl": "SDLK_f"
+    },
+    {
+      "id": "g",
+      "label": "g (lowercase)",
+      "sdl": "SDLK_g"
+    },
+    {
+      "id": "h",
+      "label": "h (lowercase)",
+      "sdl": "SDLK_h"
+    },
+    {
+      "id": "i",
+      "label": "i (lowercase)",
+      "sdl": "SDLK_i"
+    },
+    {
+      "id": "j",
+      "label": "j (lowercase)",
+      "sdl": "SDLK_j"
+    },
+    {
+      "id": "k",
+      "label": "k (lowercase)",
+      "sdl": "SDLK_k"
+    },
+    {
+      "id": "l",
+      "label": "l (lowercase)",
+      "sdl": "SDLK_l"
+    },
+    {
+      "id": "m",
+      "label": "m (lowercase)",
+      "sdl": "SDLK_m"
+    },
+    {
+      "id": "n",
+      "label": "n (lowercase)",
+      "sdl": "SDLK_n"
+    },
+    {
+      "id": "o",
+      "label": "o (lowercase)",
+      "sdl": "SDLK_o"
+    },
+    {
+      "id": "p",
+      "label": "p (lowercase)",
+      "sdl": "SDLK_p"
+    },
+    {
+      "id": "q",
+      "label": "q (lowercase)",
+      "sdl": "SDLK_q"
+    },
+    {
+      "id": "r",
+      "label": "r (lowercase)",
+      "sdl": "SDLK_r"
+    },
+    {
+      "id": "s",
+      "label": "s (lowercase)",
+      "sdl": "SDLK_s"
+    },
+    {
+      "id": "t",
+      "label": "t (lowercase)",
+      "sdl": "SDLK_t"
+    },
+    {
+      "id": "u",
+      "label": "u (lowercase)",
+      "sdl": "SDLK_u"
+    },
+    {
+      "id": "v",
+      "label": "v (lowercase)",
+      "sdl": "SDLK_v"
+    },
+    {
+      "id": "w",
+      "label": "w (lowercase)",
+      "sdl": "SDLK_w"
+    },
+    {
+      "id": "x",
+      "label": "x (lowercase)",
+      "sdl": "SDLK_x"
+    },
+    {
+      "id": "y",
+      "label": "y (lowercase)",
+      "sdl": "SDLK_y"
+    },
+    {
+      "id": "z",
+      "label": "z (lowercase)",
+      "sdl": "SDLK_z"
+    },
+    {
+      "id": "0",
+      "label": "0",
+      "sdl": "SDLK_0"
+    },
+    {
+      "id": "1",
+      "label": "1",
+      "sdl": "SDLK_1"
+    },
+    {
+      "id": "2",
+      "label": "2",
+      "sdl": "SDLK_2"
+    },
+    {
+      "id": "3",
+      "label": "3",
+      "sdl": "SDLK_3"
+    },
+    {
+      "id": "4",
+      "label": "4",
+      "sdl": "SDLK_4"
+    },
+    {
+      "id": "5",
+      "label": "5",
+      "sdl": "SDLK_5"
+    },
+    {
+      "id": "6",
+      "label": "6",
+      "sdl": "SDLK_6"
+    },
+    {
+      "id": "7",
+      "label": "7",
+      "sdl": "SDLK_7"
+    },
+    {
+      "id": "8",
+      "label": "8",
+      "sdl": "SDLK_8"
+    },
+    {
+      "id": "9",
+      "label": "9",
+      "sdl": "SDLK_9"
+    },
+    {
+      "id": "upper_a",
+      "label": "A (uppercase)",
+      "sdl": "65"
+    },
+    {
+      "id": "upper_b",
+      "label": "B (uppercase)",
+      "sdl": "66"
+    },
+    {
+      "id": "upper_c",
+      "label": "C (uppercase)",
+      "sdl": "67"
+    },
+    {
+      "id": "upper_d",
+      "label": "D (uppercase)",
+      "sdl": "68"
+    },
+    {
+      "id": "upper_e",
+      "label": "E (uppercase)",
+      "sdl": "69"
+    },
+    {
+      "id": "upper_f",
+      "label": "F (uppercase)",
+      "sdl": "70"
+    },
+    {
+      "id": "upper_g",
+      "label": "G (uppercase)",
+      "sdl": "71"
+    },
+    {
+      "id": "upper_h",
+      "label": "H (uppercase)",
+      "sdl": "72"
+    },
+    {
+      "id": "upper_i",
+      "label": "I (uppercase)",
+      "sdl": "73"
+    },
+    {
+      "id": "upper_j",
+      "label": "J (uppercase)",
+      "sdl": "74"
+    },
+    {
+      "id": "upper_k",
+      "label": "K (uppercase)",
+      "sdl": "75"
+    },
+    {
+      "id": "upper_l",
+      "label": "L (uppercase)",
+      "sdl": "76"
+    },
+    {
+      "id": "upper_m",
+      "label": "M (uppercase)",
+      "sdl": "77"
+    },
+    {
+      "id": "upper_n",
+      "label": "N (uppercase)",
+      "sdl": "78"
+    },
+    {
+      "id": "upper_o",
+      "label": "O (uppercase)",
+      "sdl": "79"
+    },
+    {
+      "id": "upper_p",
+      "label": "P (uppercase)",
+      "sdl": "80"
+    },
+    {
+      "id": "upper_q",
+      "label": "Q (uppercase)",
+      "sdl": "81"
+    },
+    {
+      "id": "upper_r",
+      "label": "R (uppercase)",
+      "sdl": "82"
+    },
+    {
+      "id": "upper_s",
+      "label": "S (uppercase)",
+      "sdl": "83"
+    },
+    {
+      "id": "upper_t",
+      "label": "T (uppercase)",
+      "sdl": "84"
+    },
+    {
+      "id": "upper_u",
+      "label": "U (uppercase)",
+      "sdl": "85"
+    },
+    {
+      "id": "upper_v",
+      "label": "V (uppercase)",
+      "sdl": "86"
+    },
+    {
+      "id": "upper_w",
+      "label": "W (uppercase)",
+      "sdl": "87"
+    },
+    {
+      "id": "upper_x",
+      "label": "X (uppercase)",
+      "sdl": "88"
+    },
+    {
+      "id": "upper_y",
+      "label": "Y (uppercase)",
+      "sdl": "89"
+    },
+    {
+      "id": "upper_z",
+      "label": "Z (uppercase)",
+      "sdl": "90"
+    },
+    {
+      "id": "f1",
+      "label": "F1",
+      "sdl": "SDLK_F1"
+    },
+    {
+      "id": "f2",
+      "label": "F2",
+      "sdl": "SDLK_F2"
+    },
+    {
+      "id": "f3",
+      "label": "F3",
+      "sdl": "SDLK_F3"
+    },
+    {
+      "id": "f4",
+      "label": "F4",
+      "sdl": "SDLK_F4"
+    },
+    {
+      "id": "f5",
+      "label": "F5",
+      "sdl": "SDLK_F5"
+    },
+    {
+      "id": "f6",
+      "label": "F6",
+      "sdl": "SDLK_F6"
+    },
+    {
+      "id": "f7",
+      "label": "F7",
+      "sdl": "SDLK_F7"
+    },
+    {
+      "id": "f8",
+      "label": "F8",
+      "sdl": "SDLK_F8"
+    },
+    {
+      "id": "f9",
+      "label": "F9",
+      "sdl": "SDLK_F9"
+    },
+    {
+      "id": "f10",
+      "label": "F10",
+      "sdl": "SDLK_F10"
+    },
+    {
+      "id": "f11",
+      "label": "F11",
+      "sdl": "SDLK_F11"
+    },
+    {
+      "id": "f12",
+      "label": "F12",
+      "sdl": "SDLK_F12"
+    },
+    {
+      "id": "asterisk",
+      "label": "* (asterisk)",
+      "sdl": "SDLK_ASTERISK"
+    },
+    {
+      "id": "hash",
+      "label": "# (hash)",
+      "sdl": "SDLK_HASH"
+    },
+    {
+      "id": "mouse_left",
+      "label": "Mouse left button",
+      "sdl": "-2"
+    },
+    {
+      "id": "mouse_right",
+      "label": "Mouse right button",
+      "sdl": "-3"
+    },
+    {
+      "id": "mouse_middle",
+      "label": "Mouse middle button",
+      "sdl": "-4"
+    },
+    {
+      "id": "plus", "label": "+ (plus)", "sdl": "43"
+    },
+    { "id": "minus", "label": "- (minus)", "sdl": "45" },
+    { "id": "char_33", "label": "!", "sdl": "33" },
+    { "id": "char_34", "label": "\"", "sdl": "34" },
+    { "id": "char_36", "label": "$", "sdl": "36" },
+    { "id": "char_37", "label": "%", "sdl": "37" },
+    { "id": "char_38", "label": "&", "sdl": "38" },
+    { "id": "char_39", "label": "'", "sdl": "39" },
+    { "id": "char_40", "label": "(", "sdl": "40" },
+    { "id": "char_41", "label": ")", "sdl": "41" },
+    { "id": "char_44", "label": ",", "sdl": "44" },
+    { "id": "char_46", "label": ".", "sdl": "46" },
+    { "id": "char_47", "label": "/", "sdl": "47" },
+    { "id": "char_58", "label": ":", "sdl": "58" },
+    { "id": "char_59", "label": ";", "sdl": "59" },
+    { "id": "char_60", "label": "<", "sdl": "60" },
+    { "id": "char_61", "label": "=", "sdl": "61" },
+    { "id": "char_62", "label": ">", "sdl": "62" },
+    { "id": "char_63", "label": "?", "sdl": "63" },
+    { "id": "char_64", "label": "@", "sdl": "64" },
+    { "id": "char_91", "label": "[", "sdl": "91" },
+    { "id": "char_92", "label": "\\", "sdl": "92" },
+    { "id": "char_93", "label": "]", "sdl": "93" },
+    { "id": "char_94", "label": "^", "sdl": "94" },
+    { "id": "char_95", "label": "_", "sdl": "95" },
+    { "id": "char_96", "label": "`", "sdl": "96" },
+    { "id": "char_123", "label": "{", "sdl": "123" },
+    { "id": "char_124", "label": "|", "sdl": "124" },
+    { "id": "char_125", "label": "}", "sdl": "125" },
+    { "id": "char_126", "label": "~", "sdl": "126" },
+    { "id": "home", "label": "Home key", "sdl": "SDLK_HOME" },
+    { "id": "end", "label": "End key", "sdl": "SDLK_END" },
+    { "id": "pageup", "label": "Page Up", "sdl": "SDLK_PAGEUP" },
+    { "id": "pagedown", "label": "Page Down", "sdl": "SDLK_PAGEDOWN" },
+    { "id": "insert", "label": "Insert", "sdl": "SDLK_INSERT" },
+    {
+      "id": "exit",
+      "label": "Exit game",
+      "sdl": "-1"
+    }
+  ],
+  "presets": [
+    {
+      "name": "WAV Raiders / Default",
+      "map": {}
+    },
+    {
+      "name": "Arrow keys + Z / X",
+      "map": {
+        "A": "z",
+        "B": "x",
+        "X": "c",
+        "Y": "v"
+      }
+    },
+    {
+      "name": "WASD + Z / X",
+      "map": {
+        "Left": "a",
+        "Right": "d",
+        "Up": "w",
+        "Down": "s",
+        "A": "z",
+        "B": "x",
+        "X": "c",
+        "Y": "v"
+      }
+    },
+    {
+      "name": "WASD + Space / Ctrl",
+      "map": {
+        "Left": "a",
+        "Right": "d",
+        "Up": "w",
+        "Down": "s"
+      }
+    },
+    {
+      "name": "Uppercase WASD + Z/X",
+      "map": {
+        "Up": "upper_w",
+        "Left": "upper_a",
+        "Right": "upper_d",
+        "Down": "upper_s",
+        "B": "upper_x",
+        "A": "upper_z"
+      }
+    },
+    {
+      "name": "Arrows + Space / B / X / Y",
+      "map": {
+        "A": "space",
+        "B": "upper_b",
+        "X": "upper_x",
+        "Y": "upper_y"
+      }
+    }
+  ],
+  "settings": [
+    {
+      "id": "GoMode",
+      "label": "Active GSG control",
+      "default": "keypad",
+      "choices": [
+        {
+          "id": "keypad",
+          "label": "Keypad + trackball",
+          "value": 21
+        },
+        {
+          "id": "spinner",
+          "label": "Spinner + trackball",
+          "value": 25
+        }
+      ]
+    },
+    {
+      "id": "TrackballMode",
+      "label": "Trackball action",
+      "default": "mouse",
+      "choices": [
+        {
+          "id": "mouse",
+          "label": "Mouse pointer",
+          "value": 0
+        },
+        {
+          "id": "keys",
+          "label": "Mapped direction keys",
+          "value": 1
+        },
+        {
+          "id": "disabled",
+          "label": "Disabled",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "SpinnerMode",
+      "label": "Spinner action",
+      "default": "mouse_x",
+      "choices": [
+        {
+          "id": "mouse_x",
+          "label": "Mouse horizontal",
+          "value": 0
+        },
+        {
+          "id": "keys",
+          "label": "Mapped direction keys",
+          "value": 1
+        },
+        {
+          "id": "disabled",
+          "label": "Disabled",
+          "value": 2
+        },
+        {
+          "id": "mouse_y",
+          "label": "Mouse vertical",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": "TrackballSensitivity",
+      "label": "Trackball speed",
+      "default": "1",
+      "choices": [
+        {
+          "id": "1",
+          "label": "1x",
+          "value": 1
+        },
+        {
+          "id": "2",
+          "label": "2x",
+          "value": 2
+        },
+        {
+          "id": "4",
+          "label": "4x",
+          "value": 4
+        },
+        {
+          "id": "8",
+          "label": "8x",
+          "value": 8
+        }
+      ]
+    },
+    {
+      "id": "SpinnerSensitivity",
+      "label": "Spinner speed",
+      "default": "8",
+      "choices": [
+        {
+          "id": "1",
+          "label": "1x",
+          "value": 1
+        },
+        {
+          "id": "2",
+          "label": "2x",
+          "value": 2
+        },
+        {
+          "id": "4",
+          "label": "4x",
+          "value": 4
+        },
+        {
+          "id": "8",
+          "label": "8x",
+          "value": 8
+        },
+        {
+          "id": "16",
+          "label": "16x",
+          "value": 16
+        }
+      ]
+    }
+  ],
+  "lights": [
+    {
+      "id": "LightDpad",
+      "label": "D-pad",
+      "default": "auto",
+      "group": "Smart Lights",
+      "led": 15,
+      "controls": [
+        "Left",
+        "Right",
+        "Up",
+        "Down"
+      ],
+      "choices": [
+        {
+          "label": "Automatic",
+          "id": "auto"
+        },
+        {
+          "label": "On",
+          "id": "on"
+        },
+        {
+          "label": "Off",
+          "id": "off"
+        }
+      ]
+    },
+    {
+      "id": "LightA",
+      "label": "A",
+      "default": "auto",
+      "group": "Smart Lights",
+      "led": 16,
+      "controls": [
+        "A"
+      ],
+      "choices": [
+        {
+          "label": "Automatic",
+          "id": "auto"
+        },
+        {
+          "label": "On",
+          "id": "on"
+        },
+        {
+          "label": "Off",
+          "id": "off"
+        }
+      ]
+    },
+    {
+      "id": "LightB",
+      "label": "B",
+      "default": "auto",
+      "group": "Smart Lights",
+      "led": 17,
+      "controls": [
+        "B"
+      ],
+      "choices": [
+        {
+          "label": "Automatic",
+          "id": "auto"
+        },
+        {
+          "label": "On",
+          "id": "on"
+        },
+        {
+          "label": "Off",
+          "id": "off"
+        }
+      ]
+    },
+    {
+      "id": "LightX",
+      "label": "X",
+      "default": "auto",
+      "group": "Smart Lights",
+      "led": 18,
+      "controls": [
+        "X"
+      ],
+      "choices": [
+        {
+          "label": "Automatic",
+          "id": "auto"
+        },
+        {
+          "label": "On",
+          "id": "on"
+        },
+        {
+          "label": "Off",
+          "id": "off"
+        }
+      ]
+    },
+    {
+      "id": "LightY",
+      "label": "Y",
+      "default": "auto",
+      "group": "Smart Lights",
+      "led": 19,
+      "controls": [
+        "Y"
+      ],
+      "choices": [
+        {
+          "label": "Automatic",
+          "id": "auto"
+        },
+        {
+          "label": "On",
+          "id": "on"
+        },
+        {
+          "label": "Off",
+          "id": "off"
+        }
+      ]
+    },
+    {
+      "id": "LightL1",
+      "label": "L1 / left shoulder",
+      "default": "auto",
+      "group": "Smart Lights",
+      "led": 20,
+      "controls": [
+        "L1"
+      ],
+      "choices": [
+        {
+          "label": "Automatic",
+          "id": "auto"
+        },
+        {
+          "label": "On",
+          "id": "on"
+        },
+        {
+          "label": "Off",
+          "id": "off"
+        }
+      ]
+    },
+    {
+      "id": "LightL2",
+      "label": "L2 / left trigger",
+      "default": "auto",
+      "group": "Smart Lights",
+      "led": 21,
+      "controls": [
+        "L2"
+      ],
+      "choices": [
+        {
+          "label": "Automatic",
+          "id": "auto"
+        },
+        {
+          "label": "On",
+          "id": "on"
+        },
+        {
+          "label": "Off",
+          "id": "off"
+        }
+      ]
+    },
+    {
+      "id": "LightR1",
+      "label": "R1 / right shoulder",
+      "default": "auto",
+      "group": "Smart Lights",
+      "led": 22,
+      "controls": [
+        "R1"
+      ],
+      "choices": [
+        {
+          "label": "Automatic",
+          "id": "auto"
+        },
+        {
+          "label": "On",
+          "id": "on"
+        },
+        {
+          "label": "Off",
+          "id": "off"
+        }
+      ]
+    },
+    {
+      "id": "LightR2",
+      "label": "R2 / right trigger",
+      "default": "auto",
+      "group": "Smart Lights",
+      "led": 23,
+      "controls": [
+        "R2"
+      ],
+      "choices": [
+        {
+          "label": "Automatic",
+          "id": "auto"
+        },
+        {
+          "label": "On",
+          "id": "on"
+        },
+        {
+          "label": "Off",
+          "id": "off"
+        }
+      ]
+    },
+    {
+      "id": "LightTrackball",
+      "label": "Trackball",
+      "default": "auto",
+      "group": "Smart Lights",
+      "led": 13,
+      "controls": [],
+      "choices": [
+        {
+          "label": "Automatic",
+          "id": "auto"
+        },
+        {
+          "label": "On",
+          "id": "on"
+        },
+        {
+          "label": "Off",
+          "id": "off"
+        }
+      ]
+    },
+    {
+      "id": "LightSpinner",
+      "label": "Spinner",
+      "default": "auto",
+      "group": "Smart Lights",
+      "led": 14,
+      "controls": [],
+      "choices": [
+        {
+          "label": "Automatic",
+          "id": "auto"
+        },
+        {
+          "label": "On",
+          "id": "on"
+        },
+        {
+          "label": "Off",
+          "id": "off"
+        }
+      ]
+    },
+    {
+      "id": "LightKeypad1",
+      "label": "Keypad 1",
+      "default": "auto",
+      "group": "Smart Lights",
+      "led": 1,
+      "controls": [
+        "Keypad1"
+      ],
+      "choices": [
+        {
+          "label": "Automatic",
+          "id": "auto"
+        },
+        {
+          "label": "On",
+          "id": "on"
+        },
+        {
+          "label": "Off",
+          "id": "off"
+        }
+      ]
+    },
+    {
+      "id": "LightKeypad2",
+      "label": "Keypad 2",
+      "default": "auto",
+      "group": "Smart Lights",
+      "led": 2,
+      "controls": [
+        "Keypad2"
+      ],
+      "choices": [
+        {
+          "label": "Automatic",
+          "id": "auto"
+        },
+        {
+          "label": "On",
+          "id": "on"
+        },
+        {
+          "label": "Off",
+          "id": "off"
+        }
+      ]
+    },
+    {
+      "id": "LightKeypad3",
+      "label": "Keypad 3",
+      "default": "auto",
+      "group": "Smart Lights",
+      "led": 3,
+      "controls": [
+        "Keypad3"
+      ],
+      "choices": [
+        {
+          "label": "Automatic",
+          "id": "auto"
+        },
+        {
+          "label": "On",
+          "id": "on"
+        },
+        {
+          "label": "Off",
+          "id": "off"
+        }
+      ]
+    },
+    {
+      "id": "LightKeypad4",
+      "label": "Keypad 4",
+      "default": "auto",
+      "group": "Smart Lights",
+      "led": 4,
+      "controls": [
+        "Keypad4"
+      ],
+      "choices": [
+        {
+          "label": "Automatic",
+          "id": "auto"
+        },
+        {
+          "label": "On",
+          "id": "on"
+        },
+        {
+          "label": "Off",
+          "id": "off"
+        }
+      ]
+    },
+    {
+      "id": "LightKeypad5",
+      "label": "Keypad 5",
+      "default": "auto",
+      "group": "Smart Lights",
+      "led": 5,
+      "controls": [
+        "Keypad5"
+      ],
+      "choices": [
+        {
+          "label": "Automatic",
+          "id": "auto"
+        },
+        {
+          "label": "On",
+          "id": "on"
+        },
+        {
+          "label": "Off",
+          "id": "off"
+        }
+      ]
+    },
+    {
+      "id": "LightKeypad6",
+      "label": "Keypad 6",
+      "default": "auto",
+      "group": "Smart Lights",
+      "led": 6,
+      "controls": [
+        "Keypad6"
+      ],
+      "choices": [
+        {
+          "label": "Automatic",
+          "id": "auto"
+        },
+        {
+          "label": "On",
+          "id": "on"
+        },
+        {
+          "label": "Off",
+          "id": "off"
+        }
+      ]
+    },
+    {
+      "id": "LightKeypad7",
+      "label": "Keypad 7",
+      "default": "auto",
+      "group": "Smart Lights",
+      "led": 7,
+      "controls": [
+        "Keypad7"
+      ],
+      "choices": [
+        {
+          "label": "Automatic",
+          "id": "auto"
+        },
+        {
+          "label": "On",
+          "id": "on"
+        },
+        {
+          "label": "Off",
+          "id": "off"
+        }
+      ]
+    },
+    {
+      "id": "LightKeypad8",
+      "label": "Keypad 8",
+      "default": "auto",
+      "group": "Smart Lights",
+      "led": 8,
+      "controls": [
+        "Keypad8"
+      ],
+      "choices": [
+        {
+          "label": "Automatic",
+          "id": "auto"
+        },
+        {
+          "label": "On",
+          "id": "on"
+        },
+        {
+          "label": "Off",
+          "id": "off"
+        }
+      ]
+    },
+    {
+      "id": "LightKeypad9",
+      "label": "Keypad 9",
+      "default": "auto",
+      "group": "Smart Lights",
+      "led": 9,
+      "controls": [
+        "Keypad9"
+      ],
+      "choices": [
+        {
+          "label": "Automatic",
+          "id": "auto"
+        },
+        {
+          "label": "On",
+          "id": "on"
+        },
+        {
+          "label": "Off",
+          "id": "off"
+        }
+      ]
+    },
+    {
+      "id": "LightKeypadStar",
+      "label": "Keypad *",
+      "default": "auto",
+      "group": "Smart Lights",
+      "led": 10,
+      "controls": [
+        "KeypadStar"
+      ],
+      "choices": [
+        {
+          "label": "Automatic",
+          "id": "auto"
+        },
+        {
+          "label": "On",
+          "id": "on"
+        },
+        {
+          "label": "Off",
+          "id": "off"
+        }
+      ]
+    },
+    {
+      "id": "LightKeypad0",
+      "label": "Keypad 0",
+      "default": "auto",
+      "group": "Smart Lights",
+      "led": 11,
+      "controls": [
+        "Keypad0"
+      ],
+      "choices": [
+        {
+          "label": "Automatic",
+          "id": "auto"
+        },
+        {
+          "label": "On",
+          "id": "on"
+        },
+        {
+          "label": "Off",
+          "id": "off"
+        }
+      ]
+    },
+    {
+      "id": "LightKeypadHash",
+      "label": "Keypad #",
+      "default": "auto",
+      "group": "Smart Lights",
+      "led": 12,
+      "controls": [
+        "KeypadHash"
+      ],
+      "choices": [
+        {
+          "label": "Automatic",
+          "id": "auto"
+        },
+        {
+          "label": "On",
+          "id": "on"
+        },
+        {
+          "label": "Off",
+          "id": "off"
+        }
+      ]
+    }
+  ]
+}

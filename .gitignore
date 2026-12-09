@@ -19,4 +19,13 @@ internal/c/qbx[2-9].cpp
 .vscode
 build.cmd
 /.build/
+/dist/
 !/tools/console/smoke.bas
+!/tools/console/chromecast-smoke.bas
+!/tools/console/tests/device-controls.bas
+!/tools/console/tests/dpad-autofire.bas
+!/tools/console/tests/features.bas
+!/tools/console/tests/large-audio.bas
+!/tools/console/tests/mapped-controls.bas
+!/tools/console/demos/**/*.bas
+/tools/console/**/__pycache__/
