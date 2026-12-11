@@ -31,7 +31,8 @@ Options:
   -SdCard     Prepared community SD-card root for -Delivery sd; no -OutputFile needed
   -ArtworkFile JSON object mapping Cover, Screenshot, Marquee, System, Logo,
                Background to image paths (relative paths are beside the JSON file)
-  -Demo       wav-raiders, langtons-ants, smoke, snake, nishikihebi, box-zombies, galactic-defender, lineup-minesweeper, desert-rally
+  -Demo       wav-raiders, mp3-visualizer, langtons-ants, smoke, snake, nishikihebi,
+              box-zombies, galactic-defender, lineup-minesweeper, desert-rally
   -ControlsFile JSON object mapping controller buttons to keyboard keys;
                 overrides automatic analysis and saved controller settings
   -Target     go (default), iircade or chromecast (Chromecast with Google TV)
@@ -75,6 +76,7 @@ try {
     if ($Demo) {
         $relative = switch ($Demo) {
             'wav-raiders' { 'tools/console/demos/wav-raiders/wav-raiders.bas' }
+            'mp3-visualizer' { 'tools/console/demos/mp3-visualizer/mp3-visualizer.bas' }
             'langtons-ants' { 'tools/console/demos/langtons-ants/ants-console.bas' }
             'smoke' { 'tools/console/smoke.bas' }
             'snake' { 'tools/console/demos/snake/snake.bas' }
@@ -83,7 +85,7 @@ try {
             'galactic-defender' { 'tools/console/demos/galactic-defender/galactic-defender.bas' }
             'lineup-minesweeper' { 'tools/console/demos/lineup-minesweeper/lineup-minesweeper.bas' }
             'desert-rally' { 'tools/console/demos/desert-rally/desert-rally.bas' }
-            default { throw 'Unknown demo. Choose wav-raiders, langtons-ants, smoke, snake, nishikihebi, box-zombies, galactic-defender, lineup-minesweeper, or desert-rally.' }
+            default { throw 'Unknown demo. Choose wav-raiders, mp3-visualizer, langtons-ants, smoke, snake, nishikihebi, box-zombies, galactic-defender, lineup-minesweeper, or desert-rally.' }
         }
         $Source = Join-Path $script:ConsoleRoot $relative
     }

@@ -90,6 +90,7 @@ $layout.Controls.Add($sourceRow, 0, 2)
 $demoRow = New-FlowRow
 $demoRow.Controls.Add((New-TextLabel 'Try a demo:'))
 $raiders = New-ActionButton 'WAV Raiders'
+$visualizer = New-ActionButton 'MP3 Visualizer'
 $ants = New-ActionButton "Langton's Ants"
 $smoke = New-ActionButton 'Simple test'
 $snake = New-ActionButton 'Snake'
@@ -98,7 +99,7 @@ $zombies = New-ActionButton 'Box Zombies'
 $defender = New-ActionButton 'Galactic Defender' 160
 $mines = New-ActionButton 'Lineup Minesweeper' 175
 $rally = New-ActionButton 'Desert Rally'
-foreach ($control in @($raiders, $ants, $smoke, $snake, $nishikihebi, $zombies, $defender, $mines, $rally)) { $demoRow.Controls.Add($control) }
+foreach ($control in @($raiders, $visualizer, $ants, $smoke, $snake, $nishikihebi, $zombies, $defender, $mines, $rally)) { $demoRow.Controls.Add($control) }
 $layout.Controls.Add($demoRow, 0, 3)
 
 $targetRow = New-FlowRow
@@ -402,6 +403,7 @@ $browse.Add_Click({
     $dialog.Dispose()
 })
 $raiders.Add_Click({ Select-Source (Join-Path $script:ConsoleRoot 'tools/console/demos/wav-raiders/wav-raiders.bas') })
+$visualizer.Add_Click({ Select-Source (Join-Path $script:ConsoleRoot 'tools/console/demos/mp3-visualizer/mp3-visualizer.bas') })
 $ants.Add_Click({ Select-Source (Join-Path $script:ConsoleRoot 'tools/console/demos/langtons-ants/ants-console.bas') })
 $smoke.Add_Click({ Select-Source (Join-Path $script:ConsoleRoot 'tools/console/smoke.bas') })
 $snake.Add_Click({ Select-Source (Join-Path $script:ConsoleRoot 'tools/console/demos/snake/snake.bas') })

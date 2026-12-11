@@ -1,10 +1,9 @@
 # Bundled game test suite
 
-The compiler includes nine selectable examples: WAV Raiders, Langton's Ants,
-Simple test, and six independently authored open-source projects added on
-2026-12-05. Click their buttons under **Try a demo**, or use the IDs below with
-the EXE's `--headless --demo` option. Adjacent assets and licenses are included
-automatically. No game download is needed after extracting the compiler ZIP.
+Under **Try a demo**, choose WAV Raiders, Langton's Ants, Simple test,
+[MP3 Visualizer](mp3-visualizer/README.md), or one of the six imported games
+below. The EXE's `--headless --demo` option also accepts their IDs. Adjacent
+assets and licenses are included automatically.
 
 | Imported project / ID | License | Additional test coverage | Default controls |
 | --- | --- | --- | --- |

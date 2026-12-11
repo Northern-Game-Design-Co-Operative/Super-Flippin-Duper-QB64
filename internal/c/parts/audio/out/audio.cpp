@@ -1601,11 +1601,12 @@ int32_t func__sndopen(qbs *fileName, qbs *requirements, int32_t passed)
     qbs_set(fileNameZ, qbs_add(fileName, qbs_new_txt_len("\0", 1))); // s1 = filename + CHR$(0)
     if (fileNameZ->len == 1)
         return INVALID_SOUND_HANDLE; // Return INVALID_SOUND_HANDLE if file name is null length string
+    const char *soundPath = (const char *)fileNameZ->chr;
 #ifdef QB64_GAMESTATION_GO
-    for (int32_t index = 0; index < fileNameZ->len - 1; ++index) {
-        if (fileNameZ->chr[index] == '\\')
-            fileNameZ->chr[index] = '/';
-    }
+    std::string gamePath(soundPath);
+    std::replace(gamePath.begin(), gamePath.end(), '\\', '/');
+    gamePath = qb64_gsg_sound_path(gamePath);
+    soundPath = gamePath.c_str();
 #endif
 
     // Alocate a sound handle
@@ -1636,18 +1637,18 @@ int32_t func__sndopen(qbs *fileName, qbs *requirements, int32_t passed)
         func_instr(1, reqs, qbs_new_txt("MEMORY"), 1);
     if (!(audioEngine.soundHandles[handle]->maFlags & MA_SOUND_FLAG_STREAM)) {
         if (forceMemory) audioEngine.soundHandles[handle]->maFlags |= MA_SOUND_FLAG_DECODE;
-        else if (go_audio_should_stream((const char *)fileNameZ->chr)) {
+        else if (go_audio_should_stream(soundPath)) {
             audioEngine.soundHandles[handle]->maFlags &= ~MA_SOUND_FLAG_DECODE;
             audioEngine.soundHandles[handle]->maFlags |= MA_SOUND_FLAG_STREAM;
-            fprintf(stderr, "GSG audio: streaming '%s' to limit music memory\n", fileNameZ->chr);
+            fprintf(stderr, "GSG audio: streaming '%s' to limit music memory\n", soundPath);
         }
     }
-    char *absolutePath = realpath((const char *)fileNameZ->chr, NULL);
-    audioEngine.soundHandles[handle]->sourcePath = absolutePath ? absolutePath : (const char *)fileNameZ->chr;
+    char *absolutePath = realpath(soundPath, NULL);
+    audioEngine.soundHandles[handle]->sourcePath = absolutePath ? absolutePath : soundPath;
     free(absolutePath);
 #endif
     // Forward the request to miniaudio to open the sound file
-    audioEngine.maResult = ma_sound_init_from_file(&audioEngine.maEngine, (const char *)fileNameZ->chr, audioEngine.soundHandles[handle]->maFlags, NULL, NULL,
+    audioEngine.maResult = ma_sound_init_from_file(&audioEngine.maEngine, soundPath, audioEngine.soundHandles[handle]->maFlags, NULL, NULL,
                                                    &audioEngine.soundHandles[handle]->maSound);
 
     // If the sound failed to copy, then free the handle and return INVALID_SOUND_HANDLE

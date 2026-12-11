@@ -285,7 +285,9 @@ An asset at `assets/music/theme.ogg` is opened by the BASIC program as
 `music/theme.ogg`. For GSG builds, literal filenames in `_SNDOPEN` and
 `_SNDPLAYFILE` are checked in the selected assets folder, beside the main BASIC
 file, and in its `assets` folder. Available sounds are copied automatically and
-missing sounds are logged as warnings. Put other files, including assets with
+missing sounds are logged as warnings. If a literal sound path includes the
+selected folder's name, the runtime can open the packaged sound via that path
+while the ZIP stores the sound once. Put other files, including assets with
 computed names, in the game files folder with the expected directory structure.
 The desktop QB64 IDE's F5/F11 commands build desktop programs.
 Empty asset subdirectories are rejected because the two package formats do not

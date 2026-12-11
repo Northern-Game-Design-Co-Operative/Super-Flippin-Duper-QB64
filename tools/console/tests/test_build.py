@@ -66,10 +66,32 @@ _SNDPLAYFILE "assets/melody.ogg" ' Keep the program's assets prefix.
         build.package_go(self.result, SimpleNamespace(name="My Game", assets=selected), self.output, [], sounds)
         with zipfile.ZipFile(self.output / "game-station-go.zip") as package:
             self.assertEqual(package.read("assets/intro.mp3"), b"intro")
-            self.assertEqual(package.read("assets/Sounds/shoot.mp3"), b"shoot")
+            self.assertEqual(package.read("assets/shoot.mp3"), b"shoot")
+            self.assertNotIn("assets/Sounds/shoot.mp3", package.namelist())
+            self.assertEqual(package.read("assets/.qb64-sound-paths"), b"Sounds/shoot.mp3\0shoot.mp3\0")
             self.assertEqual(package.read("assets/assets/melody.ogg"), b"melody")
             self.assertEqual(package.read("assets/menu.wav"), b"selected folder wins")
             self.assertIn("assets/image.png", package.namelist())
+
+    def test_go_packages_one_copy_for_selected_folder_prefixed_sound_paths(self):
+        (self.result / "go-display").touch()
+        for prefix in ("assets", "resources"):
+            with self.subTest(prefix=prefix):
+                selected = self.root / prefix
+                (selected / "music").mkdir(parents=True)
+                (selected / "music/beat loop.mp3").write_bytes(b"track")
+                self.source.write_text('music& = _SNDOPEN("music/beat loop.mp3")\n'
+                                       f'_SNDPLAYFILE ".\\{prefix}\\music\\beat loop.mp3"\n')
+                output = self.root / f"package-{prefix}"
+                output.mkdir()
+                sounds = build.go_sound_files(self.source, selected)
+                build.package_go(self.result, SimpleNamespace(name="My Game", assets=selected), output, [], sounds)
+                with zipfile.ZipFile(output / "game-station-go.zip") as package:
+                    tracks = [path for path in package.namelist() if path.endswith(".mp3")]
+                    self.assertEqual(tracks, ["assets/music/beat loop.mp3"])
+                    self.assertEqual(package.read(tracks[0]), b"track")
+                    self.assertEqual(package.read("assets/.qb64-sound-paths"),
+                                     f"{prefix}/music/beat loop.mp3\0music/beat loop.mp3\0".encode())
 
     def test_missing_and_nonportable_sounds_warn_and_check_continues(self):
         self.source.write_text(r'''_SNDPLAYFILE "missing.mp3"

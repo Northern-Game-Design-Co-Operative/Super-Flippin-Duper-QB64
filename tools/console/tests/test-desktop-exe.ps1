@@ -54,6 +54,10 @@ Assert-Run ('--analyze-dependencies --source "'+$source+'" --dependencies-file "
 $diagnostics = Get-Content -LiteralPath $dependencies -Raw | ConvertFrom-Json
 if ($diagnostics.findings.Count -ne 1 -or -not $diagnostics.findings[0].warning) { throw 'Missing game file was not reported.' }
 if ([IO.File]::ReadAllText($source) -ne 'picture& = _LOADIMAGE("missing.png")') { throw 'The diagnostic changed the BASIC source.' }
+Assert-Run ('--headless --demo mp3-visualizer --analyze-dependencies --dependencies-file "'+$dependencies+'"') 0 'Dependency diagnostics exported'
+$diagnostics = Get-Content -LiteralPath $dependencies -Raw | ConvertFrom-Json
+$sounds = @($diagnostics.findings | Where-Object { $_.kind -eq 'sound' })
+if ($sounds.Count -ne 2 -or @($sounds | Where-Object { $_.warning }).Count) { throw 'Could not resolve the bundled MP3 visualizer track.' }
 $isolated = Join-Path $temporary 'compiler.exe'
 Copy-Item -LiteralPath $Exe -Destination $isolated
 Assert-Run '--headless --demo smoke' 1 'support files are missing' $isolated

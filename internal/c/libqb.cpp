@@ -2719,6 +2719,35 @@ char *fixdir(qbs *filename){
     return (char*)filename->chr;
 }
 
+#ifdef QB64_GAMESTATION_GO
+// Resolve a packaged sound alias only when the original relative path is absent.
+std::string qb64_gsg_sound_path(std::string path) {
+    if (path.empty() || path.front() == '/') return path;
+    struct stat info{};
+    if (stat(path.c_str(), &info) == 0) return path;
+
+    std::string normalized;
+    for (size_t start = 0; start < path.size();) {
+        const auto end = path.find('/', start);
+        const auto part = path.substr(start, end - start);
+        if (part == "..") return path;
+        if (!part.empty() && part != ".") {
+            if (!normalized.empty()) normalized += '/';
+            normalized += part;
+        }
+        if (end == std::string::npos) break;
+        start = end + 1;
+    }
+
+    std::ifstream aliases(".qb64-sound-paths", std::ios::binary);
+    std::string requested, packaged;
+    while (std::getline(aliases, requested, '\0') && std::getline(aliases, packaged, '\0')) {
+        if (requested == normalized) return packaged;
+    }
+    return path;
+}
+#endif
+
 
 int32 width8050switch=1;//if set, can automatically switch to WIDTH 80,50 if LOCATE'ing beyond row 26
 
@@ -26425,7 +26454,12 @@ void sub_put2(int32 i,int64 offset,void *element,int32 passed){
                 return -1;
                 #elif defined(QB64_UNIX)
                 struct stat sb;
-                if (stat(fixdir(strz),&sb) == 0 && S_ISREG(sb.st_mode)) return -1;
+                const char *path = fixdir(strz);
+                #ifdef QB64_GAMESTATION_GO
+                const auto packaged = qb64_gsg_sound_path(path);
+                path = packaged.c_str();
+                #endif
+                if (stat(path,&sb) == 0 && S_ISREG(sb.st_mode)) return -1;
                 return 0;
                 #else
                 //generic method (not currently used)

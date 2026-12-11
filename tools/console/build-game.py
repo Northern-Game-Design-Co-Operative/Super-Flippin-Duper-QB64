@@ -437,11 +437,21 @@ def package_go(build, args, output, reports, sounds=()):
     (output / "elf.txt").write_text("\n".join(reports))
     if args.assets:
         shutil.copytree(args.assets, output / "assets", dirs_exist_ok=True)
+    aliases = []
     for relative, source in sounds:
         destination = output / "assets" / relative
-        if not destination.is_file():
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(source, destination)
+        if destination.is_file():
+            continue
+        if args.assets and source.is_relative_to(args.assets):
+            # The selected tree already supplies this sound at its folder-relative path.
+            aliases.extend((relative.as_posix(), source.relative_to(args.assets).as_posix()))
+            continue
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, destination)
+    if aliases:
+        # NUL delimiters preserve names with spaces and avoid line-based escaping.
+        with (output / "assets" / ".qb64-sound-paths").open("xb") as table:
+            table.write(b"\0".join(os.fsencode(path) for path in aliases) + b"\0")
     print("QB64_STAGE: Packaging GSG ZIP", flush=True)
     files = sorted(path for path in output.rglob("*") if path.is_file())
     asset_files = [path.relative_to(output / "assets") for path in files if output / "assets" in path.parents]

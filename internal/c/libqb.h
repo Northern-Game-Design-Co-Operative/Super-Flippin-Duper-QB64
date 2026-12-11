@@ -1,6 +1,10 @@
 #ifndef INC_LIBQB_H
     #define INC_LIBQB_H
     #include "common.h"
+
+    #ifdef QB64_GAMESTATION_GO
+    std::string qb64_gsg_sound_path(std::string path);
+    #endif
     
     void error(int32 error_number);
     extern uint32 new_error;
